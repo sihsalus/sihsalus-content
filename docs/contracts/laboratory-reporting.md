@@ -119,6 +119,14 @@ ni se deduce trimestre de los campos independientes de tamizaje VIH o sífilis;
 la captura del contexto clínico y la interpretación derivada requieren el
 contrato del componente backend responsable.
 
+## Hematocrito
+
+Los cinco rangos de hematocrito en porcentaje se eligen por la edad en la fecha
+de observación. Los cambios de banda ocurren a los 29 días, a los dos años y a
+los quince años cumplidos. Desde los quince años se usa el sexo registrado.
+Una fecha de nacimiento ausente o posterior a la muestra no permite elegir una
+banda. Los límites numéricos pertenecen al método del laboratorio.
+
 ## Selección de poblaciones para hemoglobina
 
 Todas las bandas de edad de hemoglobina usan semanas, meses o años completos a

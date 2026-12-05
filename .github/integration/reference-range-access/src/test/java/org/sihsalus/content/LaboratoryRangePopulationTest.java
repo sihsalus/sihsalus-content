@@ -164,6 +164,27 @@ public class LaboratoryRangePopulationTest {
     }
 
     @Test
+    public void hematocritUsesAgeAtTheSampleForEveryAgeBand() {
+        String[] ranges = {"c3de948e-6737-40de-8ed4-0162b20818af", "dce6ab3f-b70f-4127-93ee-15ab303e2de0",
+            "16d28713-1ccb-439f-bf7e-bda702572fa8", "3cceb9a9-05e5-45c1-83b4-0dc20a196f16",
+            "aef7e0e0-e63b-4fe5-a882-21ec1ac78421"};
+        patient.setBirthdate(date("1990-01-01T00:00:00Z"));
+        String[] sampleDates = {"1990-01-29", "1990-01-30", "1992-01-01", "2005-01-01", "1989-12-31"};
+        for (String sex : new String[] {"F", "M"}) {
+            patient.setGender(sex);
+            int[] expected = {0, 1, 2, sex.equals("F") ? 3 : 4, -1};
+            for (int i = 0; i < sampleDates.length; i++) {
+                sample.setObsDatetime(date(sampleDates[i] + "T00:00:00Z"));
+                for (int band = 0; band < ranges.length; band++) {
+                    assertEquals(sampleDates[i] + " " + sex + " " + ranges[band], expected[i] == band, matches(ranges[band]));
+                }
+            }
+        }
+        patient.setBirthdate(null);
+        for (String range : ranges) assertFalse(matches(range));
+    }
+
+    @Test
     public void normalizedUrineRangesCannotOverrideTheAbsoluteMeasurement() {
         ConceptNumeric urine = new ConceptNumeric(5400);
         ConceptDatatype numeric = new ConceptDatatype();
