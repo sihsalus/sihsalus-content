@@ -41,7 +41,9 @@ REVIEWED_FORMS = ("CRED-001-TAMIZAJE DE ANEMIA.json", "OBST-002-EMBARAZO ACTUAL.
                   "CRED-011-SALUD MENTAL NIÑO Y CUIDADOR.json",
                   "CRED-013-ADMINISTRACIÓN DE VITAMINA A.json",
                   "CRED-024-INTERCONSULTA DERIVACIÓN REFERENCIA.json",
-                  "INMU-001-REGISTRO DE VACUNACIÓN.json")
+                  "INMU-001-REGISTRO DE VACUNACIÓN.json",
+                  "PF-001-CONSEJERÍA Y MÉTODO ANTICONCEPTIVO.json",
+                  "ODONT-003-ATENCIÓN ODONTOLÓGICA.json")
 REVIEWED_RANGES = (
     "f0c6d3dc-a0d2-497c-921f-b7266d448fcf", "a769e98e-e91f-4d4c-b029-1c66e267f32a",
     "0502ff16-270e-423f-8fa6-95255fdc9b19", "a75289e3-427c-4e14-ad67-50fc34dcc733",
@@ -1141,14 +1143,17 @@ class Harness:
             require(loaded[3] == ("0" if loaded[4] in active_hashes else "1"),
                     "historical_form_retirement_invalid")
         with (self.candidate_config / "conceptreferencerange/conceptreferencerange_laboratory.csv").open() as stream:
-            ranges = {row["Uuid"]: row for row in csv.DictReader(stream)}
-        for identifier in REVIEWED_RANGES:
-            row = ranges[identifier]
-            require(self.query(db, "SELECT MD5(criteria) FROM concept_reference_range WHERE uuid="
-                    + sql_string(identifier)) == [hashlib.md5(row["Criteria"].encode()).hexdigest()],
-                    "clinical_reference_range_not_updated")
+            ranges = {row["Uuid"]: row["Criteria"] for row in csv.DictReader(stream)
+                      if row["Uuid"] in REVIEWED_RANGES or "$date" in row["Criteria"]}
+        require(set(REVIEWED_RANGES) <= ranges.keys(), "clinical_reference_range_missing")
+        if ranges:
+            expected_ranges = sorted(identifier + "\t" + hashlib.md5(criteria.encode()).hexdigest()
+                                     for identifier, criteria in ranges.items())
+            stored_ranges = self.query(db, "SELECT uuid,MD5(criteria) FROM concept_reference_range WHERE uuid IN ("
+                                       + ",".join(map(sql_string, ranges)) + ") ORDER BY uuid")
+            require(stored_ranges == expected_ranges, "clinical_reference_range_not_updated")
         emit("clinical_form_updates", "PASSED", phase=phase, forms=len(REVIEWED_FORMS),
-             ranges=len(REVIEWED_RANGES), historical_schemas_checked=len(previous or []))
+             ranges=len(ranges), historical_schemas_checked=len(previous or []))
         return current
 
     def check_vitamin_a_measurement(self, db):
