@@ -28,6 +28,7 @@ Consultar [AGENTS.md](../AGENTS.md) antes de contribuir.
 | Historia social | [Alcohol y tabaco](contracts/social-history.md) |
 | Inmunizaciones | [Fechas y registro](content-guide.md#fechas-de-administración-y-registro-de-inmunización), [curación OCL pendiente](terminology/README.md) |
 | CRED | [Alta neonatal, hemoglobina y terminología pendiente](content-guide.md#contrato-clínico-de-cred) |
+| Obstetricia, Neonatología y CRED | [Suplementación prenatal, contacto piel a piel y seguimiento del tamizaje neonatal](contracts/maternal-neonatal.md) |
 | Laboratorio | [Captura y rangos](contracts/laboratory-reporting.md) |
 | Signos vitales | [Contrato de encuentros](contracts/chart-vitals-encounter-contract.md) |
 | Triaje | [Rangos de referencia](contracts/triage-reference-ranges.md) |

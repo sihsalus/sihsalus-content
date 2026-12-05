@@ -38,10 +38,6 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional < 14",
-                "message": "Antes de las 14 semanas se indica ácido fólico solo (400 mcg/día)"
-              },
               "validators": []
             },
             {
@@ -58,10 +54,6 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional >= 14",
-                "message": "A partir de las 14 semanas se indica fierro + ácido fólico (60mg Fe + 400mcg AF/día)"
-              },
               "validators": []
             },
             {
@@ -78,10 +70,6 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional >= 20",
-                "message": "A partir de las 20 semanas se indica calcio (2000 mg/día)"
-              },
               "validators": []
             }
           ]
@@ -197,6 +185,6 @@
   "retired": false,
   "referencedForms": [],
   "uuid": "edac3b8a-341f-4f4b-a7e3-eaad3b3731e4",
-  "description": "Registro de suplementación prenatal (ácido fólico, fierro+ác. fólico, calcio) según Directiva 069 MINSA y NTS 105.",
-  "version": "1.0.0"
+  "description": "Registro prenatal de las cantidades indicadas de ácido fólico, hierro con ácido fólico y calcio, y de la adherencia. Para el hierro y el ácido fólico se aplica la NTS 213-MINSA/DGIESP-2024, modificada por RM 429-2024/MINSA, en el marco de la NTS 105 de atención materna.",
+  "version": "1.1.0"
 }

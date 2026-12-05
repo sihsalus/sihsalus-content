@@ -119,6 +119,39 @@ ni se deduce trimestre de los campos independientes de tamizaje VIH o sífilis;
 la captura del contexto clínico y la interpretación derivada requieren el
 contrato del componente backend responsable.
 
+## Hematocrito
+
+Los cinco rangos de hematocrito en porcentaje se eligen por la edad en la fecha
+de observación. Los cambios de banda ocurren a los 29 días, a los dos años y a
+los quince años cumplidos. Desde los quince años se usa el sexo registrado.
+Una fecha de nacimiento ausente o posterior a la muestra no permite elegir una
+banda. Los límites numéricos pertenecen al método del laboratorio.
+
+## Edad en otros resultados históricos
+
+La edad en días, semanas, meses o años completos se calcula en la fecha de la
+observación con los helpers nativos de Core. Se conserva la banda de cada
+método y su sexo cuando corresponde.
+
+| Analito | Criterios actualizados | Alcance |
+| --- | ---: | --- |
+| Bilirrubina total | 9 | Cuatro bandas Jendrassik/Grof y cinco Liquicolor, con sus intervalos originales. |
+| ALT y AST | 4 | Dos bandas por analito para adultos de 18 a menos de 60 años. |
+| Ácido úrico | 4 | Bandas por sexo de los dos métodos a partir de 18 y antes de 60 años. |
+| Proteínas totales séricas | 2 | De 3 a 17 años y desde los 18 años. |
+| Velocidad de sedimentación | 4 | Bandas por sexo antes de los 50 años y desde los 50 años. |
+| Densidad urinaria | 3 | Primeros dos días, pacientes desde el día 2 hasta antes de 60 años, y desde 60 años. |
+| Recuento leucocitario | 10 | Bandas desde una semana cumplida. |
+
+Quedan cuatro criterios históricos pendientes de validación. Una fila de
+proteínas totales se titula «recién nacido» y usa `getAge() < 3`, expresado
+en años. Laboratorio debe confirmar la población y el método antes de
+modificarla. Las primeras tres bandas de leucocitos definen fronteras a las
+12 y 24 horas. Las fechas de nacimiento sin hora y los días civiles completos
+no distinguen esas fronteras. Se requiere validar la hora de nacimiento, la
+hora de la muestra y el tratamiento de datos incompletos antes de habilitar
+una nueva selección neonatal.
+
 ## Selección de poblaciones para hemoglobina
 
 Todas las bandas de edad de hemoglobina usan semanas, meses o años completos a
