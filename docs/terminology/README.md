@@ -32,6 +32,15 @@ mapping como una retirada versionada. Si no encuentra la relación indicada,
 devuelve `NOT_FOUND`. El lote está fuera de la configuración distribuida.
 [Implementación de OCL](https://github.com/sihsalus/sihsalus-terminology/blob/e82791c0ad1e0ca0e685e550e279f52b0136c5c1/apps/api/core/importers/models.py#L679-L693).
 
+El export oficial debe entregar la fila 659 con `retired: true` y el mismo
+`external_id` de la membresía. Initializer pasa el ZIP a OpenConceptLab
+4.0.0, que retira el miembro por ese UUID. En una base sintética, importar una
+versión que omitía la fila conservó la membresía anterior. Una carga posterior
+con la retirada explícita eliminó la membresía y conservó la respuesta humana y
+el producto en Farmacia. [Exportador de la fuente](https://github.com/sihsalus/sihsalus-terminology/blob/e82791c0ad1e0ca0e685e550e279f52b0136c5c1/apps/api/core/common/utils.py#L318-L351),
+[cargador de Initializer](https://github.com/sihsalus/openmrs-module-initializer/blob/806aec0a11fbb6b582629ecb2c89992e2e46107e/api/src/main/java/org/openmrs/module/initializer/api/loaders/OpenConceptLabLoader.java#L28-L51)
+e [importador de membresías](https://github.com/openmrs/openmrs-module-openconceptlab/blob/69d0e7b2f6fa1233baaa0320fe5b981efaab0146/api/src/main/java/org/openmrs/module/openconceptlab/importer/Saver.java#L541-L579).
+
 Terminología debe verificar fuente, ID, UUID y extremos de la relación en HEAD
 antes de aprobar su retirada y publicar el export. Farmacia e Inmunizaciones deben comprobar la selección para
 uso humano. La corrección propuesta conserva el producto en el catálogo
