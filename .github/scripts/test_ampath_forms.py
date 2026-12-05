@@ -201,6 +201,26 @@ class AmpathFormIdentityTest(unittest.TestCase):
 
 
 class ShippedClinicalMetadataContractTest(unittest.TestCase):
+    def test_newborn_contact_keeps_historical_intervals_separate_from_observed_minutes(self):
+        root = Path(__file__).resolve().parents[2]
+        path = root / "configuration/ampathforms/(Página 5) ATENCIÓN INMEDIATA DEL RECIÉN NACIDO.json"
+        form = json.loads(path.read_text())
+        fields = {q.get("id"): q for page in form["pages"] for section in page["sections"] for q in section["questions"]}
+        history = fields["contactoPielAPiel"]
+        self.assertIs(history["readonly"], True)
+        self.assertEqual("3bbebee4-ccc8-4a01-a5e8-14f9222a6827", history["questionOptions"]["concept"])
+        self.assertEqual({"e652abb8-5ea9-4474-99e4-80fbeae39583", "c4fc217e-7e91-4094-90b1-1b33e657cb15"},
+                         {answer["concept"] for answer in history["questionOptions"]["answers"]})
+        duration = fields["duracionContactoPielAPiel"]
+        options = duration["questionOptions"]
+        bundle, errors = validator.load_ocl_bundle()
+        concept = validator.resolve_concept(path, duration, options["concept"], "question", bundle, errors)
+        self.assertEqual([], errors)
+        self.assertEqual(("sihsalus", "3308", "Numeric"), (concept["source"], concept["code"], concept["datatype"]))
+        self.assertEqual("number", options["rendering"])
+        self.assertNotIn("defaultValue", options)
+        self.assertNotIn("max", options)
+
     def test_vitamin_a_writes_a_numeric_dose_in_ui_without_reusing_score(self):
         root = Path(__file__).resolve().parents[2]
         path = root / "configuration/ampathforms/CRED-013-ADMINISTRACIÓN DE VITAMINA A.json"
