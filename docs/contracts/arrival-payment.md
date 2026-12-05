@@ -17,8 +17,8 @@ la auditoría nativa del backend identifica al autor de la escritura. FreeText
 almacena el JSON, pero no valida su esquema ni verifica una transacción de Caja.
 No se captura número de boleta en esta versión.
 
-Admisión debe revisar el comprobante y marcar explícitamente la confirmación para
-continuar el registro de llegada con un financiador conocido distinto de SIS.
+Para registrar la llegada a una cita programada con un financiador conocido distinto de SIS,
+Admisión revisa el comprobante y marca la confirmación.
 No se precarga una confirmación positiva. SIS mantiene su validación de cobertura.
 El frontend debe comprobar la disponibilidad del atributo y su persistencia antes
 de completar la llegada; un fallo de guardado no acredita pago.
@@ -27,6 +27,8 @@ La metadata es aditiva: no modifica visitas históricas, permisos, financiación
 FUA. Su ausencia en una visita histórica no significa que el paciente no pagó.
 El máximo de un valor activo describe la confirmación vigente de la visita, no un
 libro de pagos por cada cita. Una corrección debe conservar la auditoría de OpenMRS.
+
+La atención de emergencia se inicia de inmediato por su propio circuito. Una comprobación de pago, seguro o identidad pendiente no puede demorarla. Admisión y Caja regularizan los datos después de la atención según corresponda. [Cartera local](hsc-care-routing.md) · [Ley 27604](https://www.leyes.congreso.gob.pe/Documentos/Leyes/27604.pdf) · [DS 016-2002-SA](https://www.gob.pe/institucion/minsa/normas-legales/254450-016-2002-sa)
 
 ## Registro prestacional del SIS
 

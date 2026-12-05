@@ -434,6 +434,8 @@ El inventario siguiente orienta la revisión de formularios para categoría II-1
 II-2. Antes de implementar cambios, comprobar el contrato del dominio, los
 módulos del distro y la norma vigente en fuentes oficiales.
 
+La [revisión de diciembre de 2026](audits/2026-12-04-revision-normativa.md) detalla también el alcance de FUA, los catálogos nacionales, los programas y los servicios de apoyo.
+
 ### Formularios y metadata incluidos
 
 | Área | Contenido y límites |
