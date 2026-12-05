@@ -185,6 +185,39 @@ public class LaboratoryRangePopulationTest {
     }
 
     @Test
+    public void laboratoryMethodsSelectHistoricalSamplesUsingTheirOwnAgeBoundaries() {
+        patient.setBirthdate(date("1950-01-01T00:00:00Z"));
+        // At 13 days both bilirubin methods have a band, at 14 days only one changes.
+        sample.setObsDatetime(date("1950-01-14T00:00:00Z"));
+        assertTrue(matches("d513c4b3-59dc-45e9-b5f2-21f1aa2ab0b2"));
+        assertTrue(matches("f0cbf2fe-dab2-4edd-9806-e4730ae7ea01"));
+        sample.setObsDatetime(date("1950-01-15T00:00:00Z"));
+        assertFalse(matches("d513c4b3-59dc-45e9-b5f2-21f1aa2ab0b2"));
+        assertTrue(matches("b98accc2-fe5f-4652-9ff8-dbd266c49a9f"));
+        assertTrue(matches("f0cbf2fe-dab2-4edd-9806-e4730ae7ea01"));
+        assertTrue(matches("f630c780-ae1b-426f-951b-8ad2cda94a3a")); // Leukocytes at two weeks.
+        assertTrue(matches("f3583b69-f9d8-46b6-bfcd-a7d0657d6336")); // Urine specific gravity.
+        sample.setObsDatetime(date("1953-01-01T00:00:00Z"));
+        assertTrue(matches("6012769e-6f73-4a13-a2e4-71e4c1ec4322")); // Total protein, 3–17 years.
+        sample.setObsDatetime(date("1968-01-01T00:00:00Z"));
+        assertTrue(matches("99e41a50-d1f9-43ab-b12b-ab8eb9c16044")); // ALT.
+        assertTrue(matches("0cef4ea9-9f8f-4d88-bb94-0e67df4f93b8")); // AST.
+        assertTrue(matches("7ee13ce4-48ac-41b8-94ba-5ea0bf3f5487")); // Uric acid, Monlab.
+        assertTrue(matches("47f10c51-f349-4af7-8e3a-2ffaf9d26247")); // Uric acid, Liquicolor.
+        assertTrue(matches("54057390-0498-4087-ade3-578bcce79456")); // ESR, female under 50.
+        patient.setGender("M");
+        assertFalse(matches("99e41a50-d1f9-43ab-b12b-ab8eb9c16044"));
+        assertTrue(matches("3c8d5907-6dee-4922-915b-144537f36b1c"));
+        sample.setObsDatetime(date("2000-01-01T00:00:00Z"));
+        assertFalse(matches("9c70f96c-73c4-4f55-8879-0b0b3fa8796f"));
+        assertTrue(matches("690626e4-8dcd-44be-978e-55676886e983")); // ESR at 50.
+        patient.setBirthdate(null);
+        assertFalse(matches("d513c4b3-59dc-45e9-b5f2-21f1aa2ab0b2"));
+        assertFalse(matches("37d3f91c-788c-45f8-9c8d-1022ead84828"));
+        assertFalse(matches("9c70f96c-73c4-4f55-8879-0b0b3fa8796f"));
+    }
+
+    @Test
     public void normalizedUrineRangesCannotOverrideTheAbsoluteMeasurement() {
         ConceptNumeric urine = new ConceptNumeric(5400);
         ConceptDatatype numeric = new ConceptDatatype();
