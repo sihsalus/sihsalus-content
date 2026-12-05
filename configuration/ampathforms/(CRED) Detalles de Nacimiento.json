@@ -142,6 +142,16 @@
               },
               "id": "apgar5Minutos",
               "label": "APGAR 5'"
+            },
+            {
+              "id": "resultadoDocumentadoTamizajeNeonatal",
+              "label": "Resultado documentado del tamizaje neonatal",
+              "type": "obs",
+              "questionOptions": {
+                "rendering": "textarea",
+                "concept": "8f634c38-562a-441e-bf8c-097cbddb78bd"
+              },
+              "questionInfo": "Consigne la prueba, la fecha y el resultado que consten en el informe. Si falta un resultado que corresponde a la edad, gestione la toma de la muestra o la referencia."
             }
           ]
         },

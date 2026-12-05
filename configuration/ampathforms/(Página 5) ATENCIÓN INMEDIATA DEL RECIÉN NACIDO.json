@@ -385,7 +385,27 @@
                 ]
               },
               "id": "contactoPielAPiel",
-              "label": "Contacto Piel a Piel"
+              "label": "Intervalo de contacto piel a piel registrado anteriormente",
+              "readonly": true,
+              "hide": {
+                "hideWhenExpression": "isEmpty(contactoPielAPiel)"
+              }
+            },
+            {
+              "id": "duracionContactoPielAPiel",
+              "label": "Duración observada del contacto piel a piel (minutos)",
+              "type": "obs",
+              "questionOptions": {
+                "rendering": "number",
+                "concept": "ff8d124f-6858-466d-94fb-1e1655aea36b",
+                "min": "0",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "questionInfo": "Registre los minutos observados. Deje el campo vacío si la duración se desconoce.",
+              "hide": {
+                "hideWhenExpression": "!isEmpty(contactoPielAPiel) && isEmpty(duracionContactoPielAPiel)"
+              }
             },
             {
               "type": "obs",
