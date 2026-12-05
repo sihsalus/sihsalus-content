@@ -26,8 +26,14 @@ rutas desapareció el producto veterinario y el selector del workspace conservó
 la vacuna humana. [Workspace de vacunación](https://github.com/sihsalus/sihsalus-frontend/blob/3bb09899ef862cb590428cb40303d3ec34dec796/packages/apps/esm-patient-immunizations-app/src/hooks/useImmunizationsConceptSet.ts)
 y [datasource AMPATH](https://github.com/sihsalus/sihsalus-frontend/blob/3bb09899ef862cb590428cb40303d3ec34dec796/packages/libs/esm-form-engine-lib/src/datasources/select-concept-answers-datasource.ts).
 
-Terminología debe revisar la relación 659 en HEAD y publicar su retirada en
-la fuente canónica. Farmacia e Inmunizaciones deben comprobar la selección para
+El [lote JSONL para revisión](2026-12-04-human-immunization-membership.draft.jsonl)
+contiene una sola operación. El importador nativo interpreta `DELETE` sobre un
+mapping como una retirada versionada. Si no encuentra la relación indicada,
+devuelve `NOT_FOUND`. El lote está fuera de la configuración distribuida.
+[Implementación de OCL](https://github.com/sihsalus/sihsalus-terminology/blob/e82791c0ad1e0ca0e685e550e279f52b0136c5c1/apps/api/core/importers/models.py#L679-L693).
+
+Terminología debe verificar fuente, ID, UUID y extremos de la relación en HEAD
+antes de aprobar su retirada y publicar el export. Farmacia e Inmunizaciones deben comprobar la selección para
 uso humano. La corrección propuesta conserva el producto en el catálogo
 logístico y las identidades de las observaciones anteriores. La aceptación
 requiere importar el export oficial en instalación nueva y en actualización:
