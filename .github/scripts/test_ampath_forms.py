@@ -201,16 +201,26 @@ class AmpathFormIdentityTest(unittest.TestCase):
 
 
 class ShippedClinicalMetadataContractTest(unittest.TestCase):
-    def test_newborn_contact_keeps_historical_intervals_separate_from_observed_minutes(self):
+    def test_maternal_and_newborn_forms_get_new_identities_for_capture(self):
+        forms = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        versions = {
+            "OBST-011-SUPLEMENTACIÓN GESTANTE": ("1.0.0", "1.1.0"),
+            "(Página 5) ATENCIÓN INMEDIATA DEL RECIÉN NACIDO": ("1.3", "1.4"),
+            "(CRED) Detalles de Nacimiento": ("1.2", "1.3"),
+        }
+        for name, (previous, current) in versions.items():
+            with self.subTest(name=name):
+                form = json.loads((forms / (name + ".json")).read_text())
+                self.assertEqual((name, current), (form["name"], form["version"]))
+                self.assertNotEqual(validator.ampath_persisted_form_uuid(name, previous),
+                                    validator.ampath_persisted_form_uuid(name, current))
+
+    def test_newborn_contact_records_measured_minutes(self):
         root = Path(__file__).resolve().parents[2]
         path = root / "configuration/ampathforms/(Página 5) ATENCIÓN INMEDIATA DEL RECIÉN NACIDO.json"
         form = json.loads(path.read_text())
         fields = {q.get("id"): q for page in form["pages"] for section in page["sections"] for q in section["questions"]}
-        history = fields["contactoPielAPiel"]
-        self.assertIs(history["readonly"], True)
-        self.assertEqual("3bbebee4-ccc8-4a01-a5e8-14f9222a6827", history["questionOptions"]["concept"])
-        self.assertEqual({"e652abb8-5ea9-4474-99e4-80fbeae39583", "c4fc217e-7e91-4094-90b1-1b33e657cb15"},
-                         {answer["concept"] for answer in history["questionOptions"]["answers"]})
+        self.assertNotIn("contactoPielAPiel", fields)
         duration = fields["duracionContactoPielAPiel"]
         options = duration["questionOptions"]
         bundle, errors = validator.load_ocl_bundle()

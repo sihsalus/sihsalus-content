@@ -369,29 +369,6 @@
               "label": "Clampado"
             },
             {
-              "type": "obs",
-              "questionOptions": {
-                "rendering": "select",
-                "concept": "3bbebee4-ccc8-4a01-a5e8-14f9222a6827",
-                "answers": [
-                  {
-                    "concept": "e652abb8-5ea9-4474-99e4-80fbeae39583",
-                    "label": "Contacto piel a piel (menor de 45 minutos)"
-                  },
-                  {
-                    "concept": "c4fc217e-7e91-4094-90b1-1b33e657cb15",
-                    "label": "Contacto piel a piel (45 a 60 minutos)"
-                  }
-                ]
-              },
-              "id": "contactoPielAPiel",
-              "label": "Intervalo de contacto piel a piel registrado anteriormente",
-              "readonly": true,
-              "hide": {
-                "hideWhenExpression": "isEmpty(contactoPielAPiel)"
-              }
-            },
-            {
               "id": "duracionContactoPielAPiel",
               "label": "Duración observada del contacto piel a piel (minutos)",
               "type": "obs",
@@ -402,10 +379,7 @@
                 "step": 1,
                 "disallowDecimals": true
               },
-              "questionInfo": "Registre los minutos observados. Deje el campo vacío si la duración se desconoce.",
-              "hide": {
-                "hideWhenExpression": "!isEmpty(contactoPielAPiel) && isEmpty(duracionContactoPielAPiel)"
-              }
+              "questionInfo": "Registre los minutos observados. Deje el campo vacío si la duración se desconoce."
             },
             {
               "type": "obs",
@@ -597,5 +571,5 @@
   "referencedForms": [],
   "uuid": "459005e3-2f66-4916-b48e-9838ba232aac",
   "description": "Pagina 5 (CAMBIOS APLICADOS DE SI Y NO)",
-  "version": "1.3"
+  "version": "1.4"
 }
