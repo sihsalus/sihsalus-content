@@ -48,8 +48,9 @@
             {
               "label": "Método anticonceptivo elegido o entregado",
               "type": "obs",
-              "required": true,
+              "required": false,
               "id": "metodo",
+              "questionInfo": "Complete sólo cuando la persona haya elegido un método o se haya efectuado la entrega. Puede registrar una consejería sin selección.",
               "questionOptions": {
                 "rendering": "select",
                 "concept": "f0000014-0000-4000-8000-000000000014",
@@ -87,7 +88,8 @@
               "validators": []
             },
             {
-              "label": "Observaciones o consentimiento",
+              "label": "Observaciones de la consejería",
+              "questionInfo": "Cuando corresponda, documente el consentimiento informado en el formato previsto para el procedimiento.",
               "type": "obs",
               "required": false,
               "id": "observaciones",
@@ -121,5 +123,5 @@
   "referencedForms": [],
   "uuid": "7493903e-797e-453f-82b9-f91d4be62bba",
   "description": "Consejería y registro de método anticonceptivo para planificación familiar.",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
