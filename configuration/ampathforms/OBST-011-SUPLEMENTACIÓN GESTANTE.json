@@ -186,5 +186,5 @@
   "referencedForms": [],
   "uuid": "edac3b8a-341f-4f4b-a7e3-eaad3b3731e4",
   "description": "Registro prenatal de las cantidades indicadas de ácido fólico, hierro con ácido fólico y calcio, y de la adherencia. Para el hierro y el ácido fólico se aplica la NTS 213-MINSA/DGIESP-2024, modificada por RM 429-2024/MINSA, en el marco de la NTS 105 de atención materna.",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
