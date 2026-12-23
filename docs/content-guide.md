@@ -277,7 +277,7 @@ la fecha del encuentro para poder registrar atenciones pasadas.
 | Ingreso y alta | Formulario Epicrisis Médica `1.2` | Se compara por día porque el ingreso solo recoge la fecha. |
 | Reingreso y egreso | OBST-008 `1.0.1` | Se toma el reingreso del mismo formulario. |
 | Hoja terapéutica | HOSP-008 `1.0.1` | La suspensión debe coincidir con el inicio o ser posterior. |
-| Próxima cita | OBST-003, OBST-009 y OBST-010 `1.0.2` | Se admite desde el día de la atención, incluso en una captura retrospectiva. |
+| Próxima cita | OBST-003 y OBST-009 `1.0.2`, OBST-010 `1.0.3` | Se admite desde el día de la atención, incluso en una captura retrospectiva. |
 
 En estos tres formularios, **Fecha y hora de atención** usa el mismo control
 obligatorio y el validador de fecha de OBST-002. El
