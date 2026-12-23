@@ -66,6 +66,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "c2380002-0000-4000-8000-000000000002",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'day') : undefined"
+                },
                 "min": "0",
                 "max": "1100",
                 "step": 1,
@@ -689,5 +692,5 @@
   "referencedForms": [],
   "uuid": "c2260000-0000-4000-8000-000000000026",
   "description": "Registro resumido de vigilancia Huanca según NTS 238. Usa edad cronológica/corregida, exige evaluar las cinco áreas y detallar todo hito no logrado. No sustituye la ficha oficial hito por hito.",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

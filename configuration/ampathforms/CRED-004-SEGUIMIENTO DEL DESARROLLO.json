@@ -32,6 +32,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "0",
                 "max": "143",
                 "step": 1,
@@ -265,5 +268,5 @@
   "referencedForms": [],
   "uuid": "6de41002-6b38-4fdc-9551-c78642256040",
   "description": "Selector y registro resumido de instrumentos de desarrollo desde el nacimiento hasta los 11 años, 11 meses (143 meses). Admite puntajes de hasta 720 para no truncar la escala acumulada EEDP. Incluye Huanca, Lista de Habilidades, EDI y M-CHAT-R/F según NTS 238, además de EEDP, TEPSI y TPED como instrumentos legados habilitados para continuidad clínica.",
-  "version": "1.5.0"
+  "version": "1.6.0"
 }

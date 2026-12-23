@@ -354,7 +354,12 @@ La publicación OCL no cambia DEV/QLTY: ambos seguían devolviendo
 aprobar la candidata, coordinar credenciales y despliegue, y guardar/reabrir la
 medición en el flujo del frontend con una cuenta autorizada.
 
-`CRED-001` `1.2.1` conserva la hemoglobina medida y la clasificación confirmada
+Nueve formularios CRED calculan la edad con la fecha de nacimiento y la fecha de la
+atención; `CRED-026` solo calcula la edad cronológica en días. El valor se puede
+corregir. `CRED-028` y los meses de `CRED-026` siguen manuales porque su etiqueta no
+aclara si piden edad cronológica o corregida por prematuridad.
+
+`CRED-001` `1.3.0` conserva la hemoglobina medida y la clasificación confirmada
 por el profesional; incluye 500 m en la advertencia de ajuste por altitud y
 admite captura hasta 5500 m, según la tabla 1 de la
 [RM 429-2024/MINSA](https://bvs.minsa.gob.pe/local/fi-admin/RM-429-2024-minsa.pdf).

@@ -40,6 +40,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaTamizaje && patient.birthDate ? dayjs(fechaTamizaje).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "0",
                 "max": "143",
                 "step": 1,
@@ -192,5 +195,5 @@
   "referencedForms": [],
   "uuid": "c1110000-0000-4000-8000-000000000011",
   "description": "Registro resumido y auditable de salud mental del niño en CRED: identifica PPSC/PSC-17, puntaje, resultado y plan. No sustituye los ítems oficiales ni la selección del instrumento según edad. Los instrumentos y resultados del cuidador se registran en la historia propia del adulto.",
-  "version": "1.3.1"
+  "version": "1.4.0"
 }

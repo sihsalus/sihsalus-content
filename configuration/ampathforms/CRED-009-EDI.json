@@ -49,6 +49,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "c2380002-0000-4000-8000-000000000002",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'day') : undefined"
+                },
                 "min": "29",
                 "max": "1859",
                 "step": 1,
@@ -208,5 +211,5 @@
   "referencedForms": [],
   "uuid": "c1090000-0000-4000-8000-000000000009",
   "description": "Transcripción auditable del resultado EDI según NTS 238: conserva edad cronológica/corregida, resumen obligatorio de los cinco ejes, clasificación y plan. No reemplaza la ficha oficial ítem por ítem.",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
