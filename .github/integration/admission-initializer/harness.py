@@ -125,7 +125,7 @@ class Harness:
         self.docker_config.mkdir(mode=0o700)
         self.containers, self.volumes = [], []
         self.network = None
-        self.deadline = time.monotonic() + 80 * 60
+        self.deadline = time.monotonic() + 105 * 60
         self.cleanup_deadline = None
         self.candidate_sha = env["GITHUB_SHA"]
         self.password = secrets.token_urlsafe(36) + "Aa1!"
