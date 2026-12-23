@@ -8,16 +8,6 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
-### Crecimiento y estado nutricional
-
-- CRED-015 deja el IMC sin calcular mientras la talla sea cero o negativa. Conserva la precisión de los resultados válidos y el esquema histórico.
-
-### Formularios de Hospitalización y Obstetricia
-
-- Valida el orden de ingreso, reingreso, egreso y suspensión del tratamiento en ocho formularios. Las próximas citas obstétricas se comparan con el día de la atención.
-- Evita combinar la ausencia de antecedentes con otros antecedentes y las opciones «No se hizo» o «No aplica» con actividades de consejería.
-- Conserva los esquemas anteriores con versiones nuevas de los 13 formularios. Añade pruebas con el evaluador de OpenMRS y comprueba las referencias de los campos obligatorios condicionales.
-
 ### Captura clínica (candidata 1.25.43)
 
 - Historia social exige seleccionar el rol del profesional mediante el campo nativo, evitando el envío de un proveedor sin rol (#409).
