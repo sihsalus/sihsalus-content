@@ -66,6 +66,7 @@ e5b49e13-fcf8-4829-a850-bca8d14eb3ef,app:home.listasPacientes.editar,"Permite cr
 bdfb5be1-43fc-402e-a2c7-f5d24e6f8e41,app:home.facturacion,Permite ver la opcion Facturacion y su dashboard operativo en modo lectura.,
 c0ee7e5d-2020-46da-8d5e-f03800b2b9b7,app:home.facturacion.editar,"Permite registrar o editar acciones operativas de facturacion cuando el modulo las exponga.",
 8bb6ae04-2a58-4415-8e31-a9920c2595bd,app:referencias,Permite ver la opcion Referencias y acceder al modulo de referencias.,
+a8ef4d3a-d328-4c81-ba7e-121ecd6d1ebe,app:referencias.editar,Permite registrar la contrarreferencia recibida del establecimiento destino.,
 49ba2a93-520a-4eed-8b64-e28111ebfb11,app:programacionTurnosRecursos,Permite ver la opcion Programacion de turnos y recursos y acceder a su modulo.,
 39837678-1085-4968-86b6-69ad56163183,app:gestionInventario,Permite ver la opcion Gestion de inventario y acceder al modulo de stock.,
 a64b4a19-dbfd-4c40-969b-e931b4056f2b,app:constructorCohortes,Permite ver la opcion Constructor de cohortes y acceder a su modulo.,
