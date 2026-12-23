@@ -35,7 +35,14 @@
                   },
                   "id": "fechaYHoraDeSuspension",
                   "label": "Fecha y hora de suspensión",
-                  "datePickerFormat": "both"
+                  "datePickerFormat": "both",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraInicio) ? false : dayjs(myValue).isBefore(fechaYHoraInicio, 'minute')",
+                      "message": "La suspensión no puede ser anterior al inicio del tratamiento."
+                    }
+                  ]
                 },
                 {
                   "type": "obs",
@@ -123,5 +130,5 @@
   "referencedForms": [],
   "uuid": "f3c27b1b-e83e-4a9a-bca3-25a225d6b90f",
   "description": "Hoja terapéutica durante el tiempo de hospitalización.",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

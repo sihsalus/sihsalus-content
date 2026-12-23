@@ -237,7 +237,13 @@
                       }
                     ]
                   },
-                  "validators": []
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530')",
+                      "message": "Seleccione «Ninguna» solo si no hay otros antecedentes."
+                    }
+                  ]
                 }
               ]
             }
@@ -384,7 +390,13 @@
                       }
                     ]
                   },
-                  "validators": []
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530')",
+                      "message": "Seleccione «Ninguno» solo si no hay otros antecedentes."
+                    }
+                  ]
                 }
               ]
             }
@@ -1290,7 +1302,14 @@
               "questionOptions": {
                 "rendering": "date",
                 "concept": "efc8d765-bcf8-490c-9483-04dc803fdce6"
-              }
+              },
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraAtencion) ? false : dayjs(myValue).isBefore(fechaYHoraAtencion, 'day')",
+                  "message": "La próxima cita no puede ser anterior a la fecha de atención."
+                }
+              ]
             },
             {
               "id": "responsableAtencion",
@@ -1343,5 +1362,5 @@
   "referencedForms": [],
   "uuid": "0c6a8b9a-eea4-4350-9014-5c98756f29b7",
   "description": "Atención del Servicio de Obstetricia",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

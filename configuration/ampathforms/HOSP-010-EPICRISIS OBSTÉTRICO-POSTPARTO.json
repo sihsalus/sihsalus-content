@@ -35,7 +35,14 @@
                   },
                   "id": "fechaYHoraDeEgreso",
                   "datePickerFormat": "both",
-                  "label": "Fecha y hora de Egreso"
+                  "label": "Fecha y hora de Egreso",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaYHoraDeIngreso, 'minute')",
+                      "message": "El egreso no puede ser anterior al ingreso."
+                    }
+                  ]
                 }
               ]
             },
@@ -425,5 +432,5 @@
   "referencedForms": [],
   "uuid": "1e8e1c31-2bd0-47a8-92b8-15c547b8df5c",
   "description": "Resumen de la evolución y tratamiento de un paciente durante su estancia en un centro de salud. En este caso, se trata de una epicrisis obstétrica, que recopila información sobre la atención brindada a una paciente durante el embarazo, parto o postparto.",
-  "version": "1.0.2"
+  "version": "1.0.3"
 }

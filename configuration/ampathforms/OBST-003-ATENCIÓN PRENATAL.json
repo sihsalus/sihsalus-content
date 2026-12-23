@@ -362,7 +362,14 @@
                         "label": "No aplica"
                       }
                     ]
-                  }
+                  },
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContainsAny(myValue, ['ed38dc0c-3d91-4b61-9d83-fce06de092d5', '41bff726-d5a3-4213-ae62-fbe2ba0f6446'])",
+                      "message": "Seleccione «No se hizo» o «No aplica» sin combinarlo con otra opción."
+                    }
+                  ]
                 },
                 {
                   "id": "ecografiaDeControl",
@@ -451,8 +458,8 @@
                   "validators": [
                     {
                       "type": "js_expression",
-                      "failsWhenExpression": "isDateBefore(myValue, today())",
-                      "message": "La próxima cita no puede ser una fecha pasada"
+                      "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraAtencion) ? false : dayjs(myValue).isBefore(fechaYHoraAtencion, 'day')",
+                      "message": "La próxima cita no puede ser anterior a la fecha de atención."
                     }
                   ]
                 },
@@ -704,5 +711,5 @@
   "referencedForms": [],
   "uuid": "d4525c09-e23b-46ed-8d95-a1bbf0dcb8a0",
   "description": "Recopila los datos indespensables que se toman en cada control prenatal",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

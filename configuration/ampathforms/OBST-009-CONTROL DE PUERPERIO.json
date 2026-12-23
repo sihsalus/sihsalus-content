@@ -385,7 +385,14 @@
               "questionOptions": {
                 "rendering": "date",
                 "concept": "efc8d765-bcf8-490c-9483-04dc803fdce6"
-              }
+              },
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraAtencion) ? false : dayjs(myValue).isBefore(fechaYHoraAtencion, 'day')",
+                  "message": "La próxima cita no puede ser anterior a la fecha de atención."
+                }
+              ]
             },
             {
               "id": "responsableAtencion",
@@ -438,5 +445,5 @@
   "referencedForms": [],
   "uuid": "3c409e1e-7566-4d90-b44a-66b4bf300c39",
   "description": "El control de puerperio es la evaluación médica que se realiza a la madre después del parto para monitorear su recuperación y prevenir complicaciones.",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

@@ -67,6 +67,8 @@ EXPRESSION_KEYS = {
     "disableWhenExpression",
     "failsWhenExpression",
     "hideWhenExpression",
+    "required",
+    "warnsWhenExpression",
 }
 EXPRESSION_GLOBALS = {
     "Array",

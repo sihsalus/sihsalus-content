@@ -90,15 +90,21 @@ class AmpathFormIdentityTest(unittest.TestCase):
             validator.expression_references("mode === 'enter' && isEmpty(missingDate) ? today() : myValue"),
         )
 
-    def test_disabled_expression_rejects_missing_local_question(self):
-        self.write_form('disabled.json', pages=[{'sections': [{'questions': [{
-            'id': 'duration', 'type': 'obs',
-            'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
-            'disabled': {'disableWhenExpression': "missingResponse !== 'yes'"},
-        }]}]}])
-        status, output = self.run_validator()
-        self.assertEqual(1, status, output)
-        self.assertIn('missingResponse', output)
+    def test_conditional_expressions_reject_missing_local_questions(self):
+        for condition in (
+            {'disabled': {'disableWhenExpression': "missingResponse !== 'yes'"}},
+            {'required': "!isEmpty(missingResponse) && missingResponse === 'yes'"},
+            {'validators': [{'type': 'js_expression', 'warnsWhenExpression': "missingResponse === 'yes'"}]},
+        ):
+            with self.subTest(condition=condition):
+                self.write_form('conditional.json', pages=[{'sections': [{'questions': [{
+                    'id': 'duration', 'type': 'obs',
+                    'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
+                    **condition,
+                }]}]}])
+                status, output = self.run_validator()
+                self.assertEqual(1, status, output)
+                self.assertIn('missingResponse', output)
 
     def test_accepts_literal_options_for_text_observations(self):
         self.write_form("select.json", pages=[{"sections": [{"questions": [{

@@ -264,6 +264,47 @@ por equivalencia con la biometría. El `pesoMadreKg` de `OBST-005` permanece com
 medida materna. `HOSP-011` no contiene un grupo de biometría de recién nacido.
 No se introducen filtros en lectores para ocultar observaciones mal atribuidas.
 
+## Fechas y respuestas incompatibles en Hospitalización y Obstetricia
+
+Los validadores `js_expression` del motor AMPATH muestran el error en el campo
+final. Se ejecutan cuando ambas fechas tienen valor. Admiten el mismo minuto
+si se capturan dos horas y el mismo día si una fecha carece de hora. Se usa
+la fecha del encuentro para poder registrar atenciones pasadas.
+
+| Captura | Formularios y versiones | Comprobación |
+| --- | --- | --- |
+| Ingreso y egreso | Epicrisis e Informe de Alta de puerperio (páginas 12 y 14) `1.2`, HOSP-007 `1.0.2`, HOSP-010 `1.0.3`, HOSP-012 `1.0.1` | El egreso debe coincidir con el ingreso o ser posterior. |
+| Ingreso y alta | Formulario Epicrisis Médica `1.2` | Se compara por día porque el ingreso solo recoge la fecha. |
+| Reingreso y egreso | OBST-008 `1.0.1` | Se toma el reingreso del mismo formulario. |
+| Hoja terapéutica | HOSP-008 `1.0.1` | La suspensión debe coincidir con el inicio o ser posterior. |
+| Próxima cita | OBST-003, OBST-009 y OBST-010 `1.0.2` | Se admite desde el día de la atención, incluso en una captura retrospectiva. |
+
+En los antecedentes familiares y personales, «Ninguna» o «Ninguno» se
+seleccionan por separado. Cada formulario conserva su respuesta de catálogo
+y obligatoriedad. OBST-001 `1.0.2` usa `sihsalus:521` y exige respuesta.
+HOSP-002 `1.0.1` y OBST-010 `1.0.2` usan `sihsalus:3569` y admiten el campo
+vacío. En la consejería de OBST-003, «No se hizo» y «No aplica» son opciones
+exclusivas. Se pueden seleccionar varias actividades realizadas.
+
+El [loader de Initializer](https://github.com/sihsalus/openmrs-module-initializer/blob/806aec0a11fbb6b582629ecb2c89992e2e46107e/api/src/main/java/org/openmrs/module/initializer/api/loaders/AmpathFormsLoader.java#L106-L163)
+crea la nueva identidad por nombre y versión y retira la anterior. Los
+esquemas históricos y sus encuentros se conservan. Las reglas de captura se
+aplican en el motor de formularios y dejan intactas las observaciones previas.
+
+### Revisión guiada con datos sintéticos
+
+Antes de integrar, los responsables de Hospitalización y Obstetricia deben
+confirmar los mensajes y el flujo de corrección en un entorno autorizado.
+
+1. Registrar un ingreso a las 23:59 y un egreso a las 00:00 del día siguiente.
+   Cambiar el ingreso a un minuto después del egreso e intentar guardar.
+   Corregirlo y comprobar que se conservan las demás respuestas.
+2. Cargar una atención pasada y ensayar una cita el día previo, el mismo día
+   y el día posterior. Revisar que solo la primera impida guardar.
+3. Combinar una opción exclusiva con otra respuesta en los dos órdenes.
+   Quitar la opción exclusiva y guardar dos respuestas compatibles. Reabrir
+   el encuentro y comprobar la lectura de un registro de la versión previa.
+
 ## Contrato clínico de CRED
 
 ### Correcciones de captura de enfermería y lactancia (#405–#408)

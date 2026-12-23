@@ -45,7 +45,14 @@
               },
               "id": "fechaYHoraDeEgreso",
               "datePickerFormat": "both",
-              "label": "Fecha y Hora de Egreso"
+              "label": "Fecha y Hora de Egreso",
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaYHoraDeIngreso, 'minute')",
+                  "message": "El egreso no puede ser anterior al ingreso."
+                }
+              ]
             },
             {
               "type": "obs",
@@ -171,5 +178,5 @@
   "referencedForms": [],
   "uuid": "da0f3d10-a42b-436b-b499-5c7a274c431b",
   "description": "Pagina 14",
-  "version": "1.1"
+  "version": "1.2"
 }

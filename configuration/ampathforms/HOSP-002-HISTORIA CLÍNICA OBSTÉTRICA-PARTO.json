@@ -290,7 +290,14 @@
                     ]
                   },
                   "id": "antecedentesFamiliares",
-                  "label": "Antecedentes Familiares"
+                  "label": "Antecedentes Familiares",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530')",
+                      "message": "Seleccione «Ninguna» solo si no hay otros antecedentes."
+                    }
+                  ]
                 },
                 {
                   "type": "obs",
@@ -445,7 +452,14 @@
                     ]
                   },
                   "id": "antecedentesPersonales",
-                  "label": "Antecedentes Personales"
+                  "label": "Antecedentes Personales",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530')",
+                      "message": "Seleccione «Ninguno» solo si no hay otros antecedentes."
+                    }
+                  ]
                 },
                 {
                   "type": "obs",
@@ -670,5 +684,5 @@
   "referencedForms": [],
   "uuid": "afb1b770-517a-49e2-9690-15dc25664d24",
   "description": "Historia clínica obstétrica en hospitalización",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

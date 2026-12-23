@@ -26,7 +26,14 @@
               },
               "id": "fechaYHoraDeEgreso",
               "datePickerFormat": "both",
-              "label": "Fecha y hora de Egreso"
+              "label": "Fecha y hora de Egreso",
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaYHoraDeIngreso, 'minute')",
+                  "message": "El egreso no puede ser anterior al ingreso."
+                }
+              ]
             },
             {
               "type": "obs",
@@ -406,7 +413,7 @@
     }
   ],
   "description": "Pagina 12",
-  "version": "1.1",
+  "version": "1.2",
   "published": true,
   "encounter": "Control Prenatal",
   "uuid": "d7d10e20-d364-434a-b80c-3a566cfea170",
