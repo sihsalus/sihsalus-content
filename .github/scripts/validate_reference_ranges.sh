@@ -408,21 +408,33 @@ for suffix in ["0 - <14 wks", "14 - <28 wks", "28 - <40 wks"]:
     require_value(f"Presion sistolica gestante {suffix}", "Critical low", 89)
     require_value(f"Presion sistolica gestante {suffix}", "Normal low", 90)
 
-for label in ["0 - <6 wks", "6 - <1 yrs"]:
+for label in ["0 - <6 wks", "6 - <1 yrs", "1 - <2 yrs", "2 - <6 yrs"]:
+    require_value(f"Saturación de oxígeno {label}", "Critical low", 85)
+
+for label in ["0 - <29 dys", "29 dys - <1 yrs"]:
     require_value(f"Frecuencia cardiaca {label}", "Critical low", 60)
     require_value(f"Frecuencia cardiaca {label}", "Critical high", 200)
     require_value(f"Presion sistolica {label}", "Critical low", 59)
-    require_value(f"Saturación de oxígeno {label}", "Critical low", 85)
 
-require_value("Frecuencia respiratoria 0 - <2 mos", "Critical high", 60)
+require_value("Frecuencia respiratoria 0 - <29 dys", "Critical high", 60)
+require_value("Frecuencia respiratoria 29 dys - <2 mos", "Critical high", 60)
 require_value("Frecuencia respiratoria 2 mos - <1 yrs", "Critical high", 50)
 
-for label in ["1 - <2 yrs", "2 - <6 yrs"]:
+for label in ["1 - <3 yrs", "3 - <6 yrs"]:
     require_value(f"Frecuencia cardiaca {label}", "Critical low", 60)
     require_value(f"Frecuencia cardiaca {label}", "Critical high", 180)
     require_value(f"Presion sistolica {label}", "Critical low", 79)
     require_value(f"Frecuencia respiratoria {label}", "Critical high", 41)
-    require_value(f"Saturación de oxígeno {label}", "Critical low", 85)
+
+nts_238 = {
+    "Frecuencia cardiaca": [(100, 180), (100, 160), (80, 130), (80, 120), (75, 110)],
+    "Presion sistolica": [(60, 90), (87, 105), (95, 105), (95, 110), (97, 112)],
+    "Presion diastolica": [(20, 60), (53, 66), (53, 66), (56, 70), (57, 71)],
+}
+for vital, ranges in nts_238.items():
+    for label, (low, high) in zip(["0 - <29 dys", "29 dys - <1 yrs", "1 - <3 yrs", "3 - <6 yrs", "6 - <13 yrs"], ranges):
+        require_value(f"{vital} {label}", "Normal low", low, "NTS 238-MINSA/DGIESP-2025, p. 87")
+        require_value(f"{vital} {label}", "Normal high", high, "NTS 238-MINSA/DGIESP-2025, p. 87")
 
 for label, normal_low in [
     ("Hemoglobina 24 - 59 meses", 11),
