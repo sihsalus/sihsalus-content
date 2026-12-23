@@ -49,7 +49,7 @@ CURRENT_ADMISSION_ADDITIONS = frozenset({"app:home.libroAtenciones"})
 # two module-owned privilege levels on the next startup, so each addition is
 # sanctioned here instead of letting the restart change the RBAC snapshot
 # unreviewed. An unsafe name would only reach "Privilege Level: Full".
-CURRENT_EMRAPI_ADDITIONS = frozenset({"app:indicadores.editar"})
+CURRENT_EMRAPI_ADDITIONS = frozenset({"app:indicadores.editar", "app:referencias.editar"})
 CURRENT_CORE_ROLE_ADDITIONS = {
     "SIHSALUS Indicadores": {
         "uuid": "da21e37c-246e-4a1f-8ace-ca17b03ff4b5",
@@ -58,6 +58,15 @@ CURRENT_CORE_ROLE_ADDITIONS = {
     "SIHSALUS Indicadores editar": {
         "uuid": "9437d70d-2195-4b93-84ed-a4e6e17558a9",
         "privileges": frozenset({"app:indicadores", "app:indicadores.editar", "Get Concepts", "Get Locations", "Get Encounter Types"}),
+    },
+    "SIHSALUS Referencias": {
+        "uuid": "25fc9360-1002-4367-b6c4-61115e1c5bfb",
+        "privileges": frozenset({
+            "app:referencias", "app:referencias.editar", "Get Concepts", "Get Encounter Types", "Get Encounters",
+            "Get Identifier Types", "Get Locations", "Get Observations", "Get Patient Identifiers", "Get Patients",
+            "Get People", "Get Person Attribute Types", "Get Providers", "Get Visit Types", "Get Visits",
+            "Add Observations", "Edit Observations",
+        }),
     },
 }
 # Privileges added to a role that already existed in the historical baseline.
@@ -69,6 +78,7 @@ CURRENT_EXISTING_ROLE_ADDITIONS = {
         "app:hoja.clinica.cred.inmunizaciones", "app:hoja.clinica.cred.inmunizaciones.editar",
         "app:hoja.clinica.cred.ninoSano", "app:hoja.clinica.cred.ninoSano.editar",
         "app:hoja.clinica.cred.nutricion", "app:hoja.clinica.cred.nutricion.editar",
+        "app:referencias", "app:referencias.editar",
     }),
 }
 ROLES_CHECKSUM = "configuration_checksums/roles/roles-core.checksum"

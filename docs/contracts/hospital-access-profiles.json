@@ -319,7 +319,9 @@
         "app:home.interconsultas",
         "app:home.interconsultas.editar",
         "app:home.tabla.consultas.activas",
-        "app:opciones.busquedaPaciente"
+        "app:opciones.busquedaPaciente",
+        "app:referencias",
+        "app:referencias.editar"
       ]
     },
     "enfermeria.triaje": {
@@ -1102,6 +1104,7 @@
         "app:opciones.registrarPaciente",
         "app:programacionTurnosRecursos",
         "app:referencias",
+        "app:referencias.editar",
         "app:reportes",
         "app:serviciosFacturables"
       ]

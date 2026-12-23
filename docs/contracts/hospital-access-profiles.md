@@ -9,11 +9,11 @@ La referencia son los permisos efectivos observados en el hospital el
 | Cuenta funcional | Referencia y composición | Permisos efectivos base |
 | --- | --- | ---: |
 | `admision` | `Admision` + `SIHSALUS Login` | 76 |
-| `consulta.externa` | Perfil de consulta de cuentas hospitalarias activas: `Provider` + `SIHSALUS Consulta Externa` + `SIHSALUS Login` | 181 |
+| `consulta.externa` | Perfil de consulta de cuentas hospitalarias activas: `Provider` + `SIHSALUS Consulta Externa` + `SIHSALUS Login` | 183 |
 | `enfermeria.triaje` | `Provider` + `SIHSALUS Enfermero Triaje` + `SIHSALUS Login` | 66 |
 | `farmacia` | `Farmacia` + `Inventory Dispensing` + `Inventory Manager` + `Inventory Reporting` + `Provider` + `SIHSALUS Login` | 103 |
 | `laboratorio` | `Provider` + `SIHSALUS Laboratorio` + `SIHSALUS Login` | 70 |
-| `soporte` | `SIHSALUS Soporte` + `SIHSALUS Login` | 503 |
+| `soporte` | `SIHSALUS Soporte` + `SIHSALUS Login` | 504 |
 
 Los conjuntos incluyen la herencia y los permisos implícitos de `Anonymous` y
 `Authenticated`. La representación REST de `User.privileges` no incluye estos
@@ -54,7 +54,7 @@ de autorización al guardar temperatura: debe consultarse la inscripción antes
 de descartarla. No se conceden creación, edición o purga de inscripciones.
 La referencia hospitalaria tenía 69 permisos efectivos; el perfil tiene 70.
 
-Soporte es un perfil administrativo amplio: sus 503 permisos incluyen gestión
+Soporte es un perfil administrativo amplio: sus 504 permisos incluyen gestión
 de usuarios, roles, módulos, purgas y acceso clínico. Se asigna explícitamente al
 genérico `soporte`, nunca como base de admisión o de los perfiles clínicos. No
 hereda `System Developer`, `Privilege Level: Full` ni `Privilege Level: High`;
@@ -130,6 +130,26 @@ sin sustituir sus otros roles. Esta tarea no ejecuta esa operación ni modifica
 cuentas en DEV/QLTY. Validar después con una sesión nueva de CRED: creación,
 edición y anulación de una inscripción sintética, además de denegación para un
 perfil de consulta. Revertir retirando solo la asignación añadida.
+
+### Referencias y contrarreferencias
+
+La [NT 018-MINSA/DGSP-V.01](https://www.gob.pe/institucion/minsa/informes-publicaciones/352888-norma-tecnica-del-sistema-de-referencia-y-contrarreferencia-de-los-establecimientos-del-ministerio-de-salud-n-t-n-018-minsa-dgsp-v-01)
+(RM 751-2004/MINSA) reparte las tareas y los permisos la siguen:
+
+| Tarea | Responsable según la norma | Permiso | Rol |
+| --- | --- | --- | --- |
+| Decidir la referencia y llenar la hoja (8.2.2) | Médico, otro profesional o técnico que atiende | `app:hoja.clinica.consultaExterna.editar` | `SIHSALUS Consulta Externa`; `Enfermera` lo hereda |
+| Registrar la contrarreferencia recibida (9.4.2.1) | Unidad de Seguros o Referencias, o Admisión | `app:referencias.editar` | `SIHSALUS Referencias` |
+| Seguimiento de las referencias | Ambos | `app:referencias` | Los dos anteriores |
+
+`SIHSALUS Consulta Externa` recibe también `app:referencias.editar` para no perder la
+respuesta que llega directamente a quien refirió.
+
+`SIHSALUS Referencias` se asigna solo al personal designado como responsable, junto con
+`SIHSALUS Login`. `Admision` no lo recibe de forma general: registrar una
+contrarreferencia exige leer y crear observaciones clínicas, y ese perfil excluye la
+historia clínica. El rol no abre la historia del paciente en la interfaz, pero
+`Get Observations` permite leer cualquier observación por la API.
 
 ### CRED en Consulta Externa y Enfermera
 
