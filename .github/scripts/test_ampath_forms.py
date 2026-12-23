@@ -295,6 +295,42 @@ class ShippedClinicalMetadataContractTest(unittest.TestCase):
                 for actual, expected in choices.values():
                     self.assertEqual(expected, actual)
 
+    def test_delivery_forms_offer_complete_matching_answer_lists(self):
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+
+        def concept_key(external_id):
+            concept, = bundle["active_by_external_id"][external_id]
+            return concept["source"], concept["code"]
+
+        menus = {}
+        for filename, tear_id in (
+            ("HOSP-007-RESUMEN DE PARTO-POSTPARTO.json", "desgarro"),
+            ("OBST-005-PARTO O ABORTO.json", "desagarros"),
+        ):
+            form = json.loads((validator.FORM_DIR / filename).read_text())
+            fields = {node["id"]: node for node in validator.walk(form) if "id" in node}
+            for field_id, code in (
+                ("inicio", "2091"), (tear_id, "1349"),
+                ("partoAtendidoPor", "4465"), ("neonatoAtendidoPor", "1370"),
+            ):
+                with self.subTest(form=filename, field=field_id):
+                    field = fields[field_id]
+                    options = field["questionOptions"]
+                    key = ("sihsalus", code)
+                    self.assertEqual(key, concept_key(options["concept"]))
+                    self.assertIn(field.get("required"), (None, False, "false"))
+                    self.assertIsNone(field.get("defaultValue"))
+                    rendering = "checkbox" if code in ("4465", "1370") else "select"
+                    self.assertEqual(rendering, options["rendering"])
+                    answers = options["answers"]
+                    actual = [concept_key(answer["concept"]) for answer in answers]
+                    self.assertCountEqual(bundle["q_and_a_targets"][key], actual)
+                    if code in menus:
+                        self.assertEqual(menus[code], answers)
+                    menus[code] = answers
+        self.assertEqual(menus["4465"], menus["1370"])
+
     def test_personal_history_records_the_specific_history_concepts(self):
         form = json.loads((validator.FORM_DIR / "OBST-001-ANTECEDENTES.json").read_text())
         field, = (node for node in validator.walk(form) if node.get("id") == "antecedentesPersonales")

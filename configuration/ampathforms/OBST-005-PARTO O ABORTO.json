@@ -15,7 +15,7 @@
                 "concept": "91f1681b-e9a7-5de7-8f2f-bf129fa6ba18"
               },
               "id": "hcmpGroup",
-              "label": "HCMP",
+              "label": "Historia clínica materno-perinatal (HCMP)",
               "questions": [
                 {
                   "type": "obs",
@@ -38,7 +38,7 @@
                     ]
                   },
                   "id": "historiaClinicaMaternoPerinatal",
-                  "label": "HCMP"
+                  "label": "Tipo de atención en la HCMP"
                 }
               ]
             },
@@ -85,7 +85,7 @@
                     "max": "10"
                   },
                   "id": "ordenEmbarazoMultiple",
-                  "label": "Orden",
+                  "label": "Orden en el embarazo múltiple",
                   "hide": {
                     "hideWhenExpression": "productoConcepcion !== 'e2432fca-6b25-4c91-86e9-dfbba84482c5'"
                   }
@@ -110,7 +110,7 @@
                 "concept": "67d3e2ed-2c0a-5375-b1c8-5e92c4725d06"
               },
               "id": "fechaHoraIngresoGroup",
-              "label": "Fecha y Hora de Ingreso al Establecimiento",
+              "label": "Ingreso al establecimiento",
               "questions": [
                 {
                   "type": "obs",
@@ -119,7 +119,7 @@
                     "concept": "56fdb8b4-4f2a-45f6-b720-7b76786c1ad1"
                   },
                   "id": "fechaHoraIngreso",
-                  "label": "Fecha y Hora de Ingreso al Establecimiento",
+                  "label": "Fecha y hora de ingreso al establecimiento",
                   "datePickerFormat": "both"
                 }
               ]
@@ -154,7 +154,7 @@
                     ]
                   },
                   "id": "referenciaIngreso",
-                  "label": "Referencia al Ingreso"
+                  "label": "¿Ingresó con referencia?"
                 }
               ]
             },
@@ -402,11 +402,15 @@
                       {
                         "concept": "b2cc4efb-dd50-4bcd-943e-f35c04a04541",
                         "label": "Inducido"
+                      },
+                      {
+                        "concept": "a58f48c2-127c-464b-aaa4-fc6f546ad26f",
+                        "label": "Estimulado"
                       }
                     ]
                   },
                   "id": "inicio",
-                  "label": "Inicio"
+                  "label": "Inicio del trabajo de parto"
                 },
                 {
                   "type": "obs",
@@ -443,7 +447,7 @@
                     ]
                   },
                   "id": "liquidoAmniotico",
-                  "label": "Liquido Amniótico"
+                  "label": "Aspecto del líquido amniótico"
                 },
                 {
                   "type": "obs",
@@ -453,7 +457,7 @@
                     "answers": [
                       {
                         "concept": "087a658f-a254-41d2-8a89-1fff4795f933",
-                        "label": "Integras"
+                        "label": "Íntegras"
                       },
                       {
                         "concept": "1a58b0b8-ee5a-4ab8-9356-414274409398",
@@ -462,7 +466,7 @@
                     ]
                   },
                   "id": "membranasEstado",
-                  "label": "Membranas"
+                  "label": "Estado de las membranas"
                 },
                 {
                   "type": "obs",
@@ -545,7 +549,7 @@
                     ]
                   },
                   "id": "signosSintomasAlerta",
-                  "label": "Signos y Síntomas de Alerta"
+                  "label": "Signos y síntomas de alerta presentes"
                 }
               ]
             }
@@ -594,7 +598,7 @@
                     ]
                   },
                   "id": "corticoidesAntenatales",
-                  "label": "Corticoides Antenatales"
+                  "label": "Corticoides antenatales administrados"
                 },
                 {
                   "type": "obs",
@@ -630,7 +634,7 @@
                 "concept": "84ef48b8-88f1-5f55-9573-183b60b2d752"
               },
               "id": "fechaHoraTerminacionGroup",
-              "label": "Fecha y Hora de Terminación",
+              "label": "Momento de la terminación",
               "questions": [
                 {
                   "type": "obs",
@@ -639,7 +643,7 @@
                     "concept": "43bdd458-565e-4093-90ce-c3fbfbee1bfe"
                   },
                   "id": "fechaHoraTerminacion",
-                  "label": "Fecha y Hora de Terminación",
+                  "label": "Fecha y hora de terminación",
                   "datePickerFormat": "both"
                 }
               ]
@@ -678,7 +682,7 @@
                     ]
                   },
                   "id": "terminacion",
-                  "label": "Terminación"
+                  "label": "Forma de terminación"
                 },
                 {
                   "type": "obs",
@@ -820,7 +824,7 @@
                     ]
                   },
                   "id": "episiotomia",
-                  "label": "Episiotomía"
+                  "label": "¿Se realizó la episiotomía?"
                 },
                 {
                   "type": "obs",
@@ -855,7 +859,7 @@
                     ]
                   },
                   "id": "desagarros",
-                  "label": "Desagarros"
+                  "label": "Desgarros"
                 },
                 {
                   "type": "obs",
@@ -901,7 +905,7 @@
                     ]
                   },
                   "id": "placenta",
-                  "label": "Placenta"
+                  "label": "Estado de la placenta"
                 },
                 {
                   "type": "obs",
@@ -1057,7 +1061,7 @@
                 "concept": "85945103-1e1c-577d-b9d2-3da32764f90d"
               },
               "id": "indicacionPartoOperatorioGroup",
-              "label": "Indicación Principal Parto Operatorio",
+              "label": "Parto operatorio",
               "questions": [
                 {
                   "type": "obs",
@@ -1072,7 +1076,7 @@
                     ]
                   },
                   "id": "noHuboIndicacionPartoOperatorio",
-                  "label": "No hubo"
+                  "label": "Indicación de parto operatorio"
                 },
                 {
                   "type": "obs",
@@ -1081,7 +1085,7 @@
                     "concept": "5aebf764-e3d3-4710-a1cf-89b093411fbe"
                   },
                   "id": "indicacionPartoOperatorio",
-                  "label": "Indicación Principal Parto Operatorio"
+                  "label": "Indicación principal del parto operatorio"
                 }
               ]
             }
@@ -1162,16 +1166,16 @@
                         "label": "Médico"
                       },
                       {
+                        "concept": "710bfe59-8020-4564-84c0-afd9bbbff6c8",
+                        "label": "Asistente"
+                      },
+                      {
                         "concept": "bf67e360-084c-4bf5-bd98-4c698c15007f",
-                        "label": "Residente Médico"
+                        "label": "Residente"
                       },
                       {
                         "concept": "07022c43-0593-4ecf-8ab2-2f13d8ee5118",
-                        "label": "Obstetriz"
-                      },
-                      {
-                        "concept": "c1200bea-2db3-4c37-a1bd-6f8aed5b6e2e",
-                        "label": "Interno"
+                        "label": "Obstetra"
                       },
                       {
                         "concept": "c685dec2-800d-4b5e-9d1c-ae5ad6776fce",
@@ -1182,8 +1186,12 @@
                         "label": "Técnico de Enfermería"
                       },
                       {
+                        "concept": "c1200bea-2db3-4c37-a1bd-6f8aed5b6e2e",
+                        "label": "Interno"
+                      },
+                      {
                         "concept": "41fd25ce-67b1-40ea-a612-f1e8e6574972",
-                        "label": "Estudiante"
+                        "label": "Alumno"
                       },
                       {
                         "concept": "4603fea4-9e0f-4fa5-ba2f-e531619d372d",
@@ -1209,7 +1217,7 @@
                     "concept": "a3aee577-37a3-405b-b267-3f733122f7af"
                   },
                   "id": "responsableAtencionMaterna",
-                  "label": "Responsable Atención Materna (Nombre)"
+                  "label": "Nombre del responsable de la atención materna"
                 },
                 {
                   "type": "obs",
@@ -1242,16 +1250,16 @@
                         "label": "Médico"
                       },
                       {
+                        "concept": "710bfe59-8020-4564-84c0-afd9bbbff6c8",
+                        "label": "Asistente"
+                      },
+                      {
                         "concept": "bf67e360-084c-4bf5-bd98-4c698c15007f",
-                        "label": "Residente Médico"
+                        "label": "Residente"
                       },
                       {
                         "concept": "07022c43-0593-4ecf-8ab2-2f13d8ee5118",
-                        "label": "Obstetriz"
-                      },
-                      {
-                        "concept": "c1200bea-2db3-4c37-a1bd-6f8aed5b6e2e",
-                        "label": "Interno"
+                        "label": "Obstetra"
                       },
                       {
                         "concept": "c685dec2-800d-4b5e-9d1c-ae5ad6776fce",
@@ -1262,8 +1270,12 @@
                         "label": "Técnico de Enfermería"
                       },
                       {
+                        "concept": "c1200bea-2db3-4c37-a1bd-6f8aed5b6e2e",
+                        "label": "Interno"
+                      },
+                      {
                         "concept": "41fd25ce-67b1-40ea-a612-f1e8e6574972",
-                        "label": "Estudiante"
+                        "label": "Alumno"
                       },
                       {
                         "concept": "4603fea4-9e0f-4fa5-ba2f-e531619d372d",
@@ -1280,7 +1292,7 @@
                     ]
                   },
                   "id": "neonatoAtendidoPor",
-                  "label": "Neonato"
+                  "label": "Personal que atendió al neonato"
                 },
                 {
                   "type": "obs",
@@ -1289,7 +1301,7 @@
                     "concept": "2c7c94cf-e722-4224-9e92-1f2ebd9d610a"
                   },
                   "id": "responsableAtencionNeonata",
-                  "label": "Responsable Atención Neonata (Nombre)"
+                  "label": "Nombre del responsable de la atención neonatal"
                 },
                 {
                   "type": "obs",
@@ -1355,5 +1367,5 @@
   "referencedForms": [],
   "uuid": "902188cc-d9ec-493e-be5e-351a7ba1048b",
   "description": "Formulario para el registro del parto o aborto",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

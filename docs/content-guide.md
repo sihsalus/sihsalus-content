@@ -273,7 +273,7 @@ la fecha del encuentro para poder registrar atenciones pasadas.
 
 | Captura | Formularios y versiones | Comprobación |
 | --- | --- | --- |
-| Ingreso y egreso | Epicrisis e Informe de Alta de puerperio (páginas 12 y 14) `1.2`, HOSP-007 `1.0.2`, HOSP-010 `1.0.3`, HOSP-012 `1.0.1` | El egreso debe coincidir con el ingreso o ser posterior. |
+| Ingreso y egreso | Epicrisis e Informe de Alta de puerperio (páginas 12 y 14) `1.2`, HOSP-007 y HOSP-010 `1.0.3`, HOSP-012 `1.0.1` | El egreso debe coincidir con el ingreso o ser posterior. |
 | Ingreso y alta | Formulario Epicrisis Médica `1.2` | Se compara por día porque el ingreso solo recoge la fecha. |
 | Reingreso y egreso | OBST-008 `1.0.1` | Se toma el reingreso del mismo formulario. |
 | Hoja terapéutica | HOSP-008 `1.0.1` | La suspensión debe coincidir con el inicio o ser posterior. |
@@ -326,6 +326,35 @@ El control `select` muestra las opciones al abrirlo. El transformador de
 La prueba de contrato compara cada lista explícita con los destinos activos
 `Q-AND-A` de la pregunta y comprueba los nombres. El validador detecta
 opciones vacías o con la misma etiqueta aunque cambien espacios o mayúsculas.
+
+### Atención del parto y del neonato
+
+HOSP-007 `1.0.3` y OBST-005 `1.0.2` ofrecen todas las respuestas activas
+`Q-AND-A` de cuatro preguntas de la fuente `sihsalus`. Los cuatro campos
+siguen siendo opcionales y se abren sin una respuesta preseleccionada.
+
+| Pregunta | Código | Opciones incorporadas |
+| --- | --- | --- |
+| Inicio del trabajo de parto | 2091 | OBST-005 añade «Estimulado». |
+| Desgarros | 1349 | HOSP-007 añade «No hubo» y «No aplica». Se conserva el identificador histórico `desagarros` de OBST-005. |
+| Personal que atendió el parto | 4465 | HOSP-007 añade «Médico», «Técnico de Enfermería», «Empírica o partera» y «Familiar». OBST-005 añade «Asistente». |
+| Personal que atendió al neonato | 1370 | Se incorporan las mismas opciones que para el personal del parto. |
+
+Las listas de inicio y desgarros usan el mismo desplegable de selección
+única en ambos formularios. Cambiar entre grados de desgarro debe actualizar
+tanto la selección visible como el código del borrador. Las dos preguntas
+de personal permiten varias respuestas y mantienen conceptos y grupos
+distintos. La prueba de contrato compara las opciones
+con OCL y entre ambos formularios. El alcance se limita a estas preguntas.
+Por ejemplo, los formularios de alimentación infantil ofrecen listas
+diferentes según el grupo de edad.
+
+Para revisar con Obstetricia, Hospitalización y Terminología, usar un
+encuentro sintético por formulario. Marcar «Asistente» y «Médico» para el
+parto y solo «Familiar» para el neonato. Guardar y reabrir. Verificar los
+dos grupos por separado, retirar «Médico» y comprobar que el neonato
+conserva «Familiar». Probar cada opción nueva, dejar los campos vacíos y
+comparar con una captura de la versión anterior sin modificarla.
 
 ### Revisión guiada con datos sintéticos
 
