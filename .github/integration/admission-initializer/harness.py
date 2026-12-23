@@ -24,7 +24,7 @@ from guards import (
     BACKEND, DISTRO_SHA, IMAGE_CONTENT_SHA, IMAGE_CONTENT_VERSION, BASELINE_SHA, DATABASE_IMAGE, DATABASE,
     OWNER_LABEL, CANONICAL_ROLE, LEGACY_ROLE, CANONICAL_UUID, EMRAPI_ROLES, CHANGESET,
     INITIALIZER_VERSION, ROLES_FILE, CURRENT_ADMISSION_ADDITIONS, CURRENT_EMRAPI_ADDITIONS, CURRENT_CORE_ROLE_ADDITIONS,
-    ROLES_CHECKSUM, LIQUIBASE_CHECKSUM, UUID_PATTERN, STRICT_JAVA, HarnessFailure,
+    CURRENT_EXISTING_ROLE_ADDITIONS, ROLES_CHECKSUM, LIQUIBASE_CHECKSUM, UUID_PATTERN, STRICT_JAVA, HarnessFailure,
     require, checked, validate_runner, properties, extract_archive,
     single_file_archive, assemble, validate_assembly, sql_string, admission_privileges,
     OCL_BACKEND, OCL_DISTRO_SHA, OCL_BASELINE_SHA, OCL_BASELINE_VERSION,
@@ -307,6 +307,11 @@ class Harness:
                 and set(filter(None, row["Privileges"].split(";"))) == reviewed["privileges"],
                 "unreviewed_current_core_role_delta",
             )
+        for name, additions in CURRENT_EXISTING_ROLE_ADDITIONS.items():
+            old, new = [[set(row["Privileges"].split(";")) for row in rows if row["Role name"] == name]
+                        for rows in (baseline_roles, candidate_roles)]
+            require(len(old) == len(new) == 1 and not old[0] & additions and new[0] == old[0] | additions,
+                    "unreviewed_existing_role_delta")
         with (candidate / HOSPITAL_COMPATIBILITY_FILE).open(encoding="utf-8-sig", newline="") as handle:
             self.hospital_compatibility = {row["Privilege name"] for row in csv.DictReader(handle)}
         require(len(self.hospital_compatibility) == 5 and
@@ -1565,6 +1570,9 @@ class Harness:
         self.assert_checksums(backend, self.candidate_role_md5)
         self.check_admission(db, self.candidate_privileges)
         state["role_privilege"].extend(CANONICAL_ROLE + "\t" + privilege for privilege in CURRENT_ADMISSION_ADDITIONS)
+        state["role_privilege"].extend(role + "\t" + privilege
+                                       for role, additions in CURRENT_EXISTING_ROLE_ADDITIONS.items()
+                                       for privilege in additions)
         state = self.expected_hospital_role_state(db, state, self.canonical_laboratory + self.current_core_roles)
         self.assert_state(db, state, "current_csv_changed_unapproved_rbac")
         require(self.history(db) == history, "current_csv_changed_migration_history")
