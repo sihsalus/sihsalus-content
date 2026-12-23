@@ -15,6 +15,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - Los rangos de temperatura, frecuencia cardiaca, frecuencia respiratoria y
   presión arterial en menores de 13 años siguen la NTS 238. Los límites
   absolutos no cambian.
+- `SIHSALUS Consulta Externa` ve la bandeja de Referencias. El rol nuevo
+  `SIHSALUS Referencias` registra las contrarreferencias recibidas (NT
+  018-MINSA/DGSP-V.01, 9.4.2.1); no se asigna a ninguna cuenta.
 
 ### Captura clínica (candidata 1.25.43)
 
