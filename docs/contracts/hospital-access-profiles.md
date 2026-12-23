@@ -131,6 +131,19 @@ cuentas en DEV/QLTY. Validar después con una sesión nueva de CRED: creación,
 edición y anulación de una inscripción sintética, además de denegación para un
 perfil de consulta. Revertir retirando solo la asignación añadida.
 
+### Permisos de Crecimiento y desarrollo y Atención neonatal
+
+Desde el 22/10/2026 el frontend protege esas pantallas con
+`app:hoja.clinica.crecimientoDesarrollo` y `app:hoja.clinica.atencionNeonatal`, y sus
+variantes `.editar`, en lugar de `app:hoja.clinica.cred.*`. El contenido define los
+cuatro permisos y el contrato los declara solo en `cred`, que ya tenía lectura y
+edición de los anteriores. Los permisos `cred.*` se conservan para las versiones
+del frontend que aún los usan.
+
+**Aplicación pendiente:** añadirlos al rol local de CRED antes de desplegar un
+frontend posterior al 22/10. `soporte`, `obstetricia` y `auditor` también tenían
+permisos `cred.*`; extenderles los nuevos requiere una decisión de acceso.
+
 ## Propiedad de los metadatos y aplicación
 
 Initializer carga los dos roles de `roles_hospital_operations.csv` y las cinco
