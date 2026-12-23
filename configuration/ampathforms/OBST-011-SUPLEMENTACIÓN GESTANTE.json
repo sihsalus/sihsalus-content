@@ -29,6 +29,7 @@
               "type": "obs",
               "required": false,
               "id": "indicacionAcidoFolico",
+              "questionInfo": "Hasta las 13 semanas: 500 µg al día.",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "7418c3a3-4c2a-4943-91db-ae2b561d6ded",
@@ -38,17 +39,20 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional < 14",
-                "message": "Antes de las 14 semanas se indica ácido fólico solo (400 mcg/día)"
-              },
-              "validators": []
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 0 && !isEmpty(edadGestacional) && edadGestacional >= 14",
+                  "message": "Desde las 14 semanas corresponde fierro con ácido fólico."
+                }
+              ]
             },
             {
               "label": "Indicación Fierro/Ácido Fólico (tabletas)",
               "type": "obs",
               "required": false,
               "id": "indicacionFierroAcFolico",
+              "questionInfo": "Desde las 14 semanas: 60 mg de hierro y 400 µg de ácido fólico al día.",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "03a4f101-bf46-4923-97a1-759d926dee00",
@@ -58,17 +62,20 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional >= 14",
-                "message": "A partir de las 14 semanas se indica fierro + ácido fólico (60mg Fe + 400mcg AF/día)"
-              },
-              "validators": []
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 0 && !isEmpty(edadGestacional) && edadGestacional < 14",
+                  "message": "Antes de las 14 semanas corresponde ácido fólico solo."
+                }
+              ]
             },
             {
               "label": "Indicación Calcio (tabletas)",
               "type": "obs",
               "required": false,
               "id": "indicacionCalcio",
+              "questionInfo": "Desde las 20 semanas: 2 g al día.",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "15df7b2b-ad43-410e-9edb-d1f40320faf4",
@@ -78,11 +85,13 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "edadGestacional >= 20",
-                "message": "A partir de las 20 semanas se indica calcio (2000 mg/día)"
-              },
-              "validators": []
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 0 && !isEmpty(edadGestacional) && edadGestacional < 20",
+                  "message": "El calcio se indica desde las 20 semanas."
+                }
+              ]
             }
           ]
         },
@@ -107,7 +116,7 @@
               "validators": []
             },
             {
-              "label": "Indicador Fierro/Ác. Fólico ≥16 sem (% adherencia)",
+              "label": "Indicador Fierro/Ác. Fólico desde las 14 sem (% adherencia)",
               "type": "obs",
               "required": false,
               "id": "indicadorFierroAcFolico16",
@@ -198,5 +207,5 @@
   "referencedForms": [],
   "uuid": "edac3b8a-341f-4f4b-a7e3-eaad3b3731e4",
   "description": "Registro de suplementación prenatal (ácido fólico, fierro+ác. fólico, calcio) según Directiva 069 MINSA y NTS 105.",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

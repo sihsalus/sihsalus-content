@@ -40,6 +40,8 @@ IDENTIFIER_RE = re.compile(
     r"(?<![A-Za-z0-9_$])[A-Za-z_$][A-Za-z0-9_$]*(?![A-Za-z0-9_$])"
 )
 
+ARROW_PARAMETER_RE = re.compile(r"([A-Za-z_$][A-Za-z0-9_$]*)\s*\)?\s*=>")
+
 # These are the renderers registered by the AMPATH/O3 form engine and intentionally
 # used by this package. Additions must be reviewed together with the frontend that
 # provides the renderer.
@@ -62,11 +64,11 @@ SUPPORTED_RENDERINGS = {
 NON_VALUE_RENDERINGS = {"group", "markdown", "repeating", "workspace-launcher"}
 VALUE_RENDERINGS = SUPPORTED_RENDERINGS - NON_VALUE_RENDERINGS
 EXPRESSION_KEYS = {
-    "alertWhenExpression",
     "calculateExpression",
     "disableWhenExpression",
     "failsWhenExpression",
     "hideWhenExpression",
+    "warnsWhenExpression",
 }
 EXPRESSION_GLOBALS = {
     "Array",
@@ -281,10 +283,11 @@ def orderable_concept_set_references(options):
 def expression_references(expression):
     """Return conservatively parseable local field references from a JS expression."""
     without_strings = STRING_LITERAL_RE.sub(" ", expression)
+    arrow_parameters = set(ARROW_PARAMETER_RE.findall(without_strings))
     references = set()
     for match in IDENTIFIER_RE.finditer(without_strings):
         identifier = match.group(0)
-        if identifier in EXPRESSION_GLOBALS:
+        if identifier in EXPRESSION_GLOBALS or identifier in arrow_parameters:
             continue
 
         # Function identifiers are provided by the form engine (isEmpty, calcBMI,
@@ -376,6 +379,12 @@ def validate_form(path, bundle, encounter_types):
             errors.append(
                 f"{path}: question {node_id!r} uses unsupported 'editable'; "
                 "O3 form-engine fields must use 'readonly'"
+            )
+
+        if "alert" in node:
+            errors.append(
+                f"{path}: question {node_id!r} uses unsupported 'alert', which the O3 form "
+                "engine never shows; use a js_expression validator with 'warnsWhenExpression'"
             )
 
         for expression_key in EXPRESSION_KEYS:

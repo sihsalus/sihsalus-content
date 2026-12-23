@@ -44,6 +44,60 @@
               "validators": []
             },
             {
+              "label": "Semanas de prematuridad",
+              "type": "obs",
+              "required": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2",
+              "id": "semanasPrematuridad",
+              "questionInfo": "40 menos la edad gestacional al nacer. Escriba 0 si nació con 37 semanas o más.",
+              "questionOptions": {
+                "rendering": "number",
+                "concept": "c2380004-0000-4000-8000-000000000004",
+                "min": "0",
+                "max": "20",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "hide": {
+                "hideWhenExpression": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
+              "hideSteppers": true,
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "myValue > 0 && myValue < 4",
+                  "message": "Con 37 semanas o más nació a término: escriba 0."
+                },
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'day') < myValue * 7",
+                  "message": "Aún no llega a las 40 semanas corregidas: reprograme la evaluación."
+                }
+              ]
+            },
+            {
+              "label": "Edad corregida (días)",
+              "type": "obs",
+              "required": false,
+              "id": "edadCorregidaDias",
+              "questionOptions": {
+                "rendering": "number",
+                "concept": "c2380003-0000-4000-8000-000000000003",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate && semanasPrematuridad > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2 ? [dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day').add(semanasPrematuridad * 7, 'day'), 'day')].map((dias) => (dias < 0 ? undefined : dias))[0] : undefined"
+                },
+                "min": "0",
+                "max": "730",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "hide": {
+                "hideWhenExpression": "isEmpty(semanasPrematuridad) || semanasPrematuridad < 4 || dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
+              "hideSteppers": true,
+              "readonly": true,
+              "validators": []
+            },
+            {
               "label": "Instrumento de evaluación utilizado",
               "type": "obs",
               "required": true,

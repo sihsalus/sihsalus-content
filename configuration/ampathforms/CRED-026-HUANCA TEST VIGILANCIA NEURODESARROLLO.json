@@ -32,6 +32,7 @@
               "questionOptions": {
                 "rendering": "select",
                 "concept": "c2380001-0000-4000-8000-000000000001",
+                "defaultValue": "c2380101-0000-4000-8000-000000000101",
                 "answers": [
                   {
                     "concept": "c2380101-0000-4000-8000-000000000101",
@@ -42,20 +43,24 @@
               "validators": []
             },
             {
-              "label": "Edad del niño (meses)",
+              "label": "Edad cronológica (meses)",
               "type": "obs",
               "required": true,
               "id": "edadMeses",
-              "questionInfo": "La vigilancia programada corresponde a 2, 3, 4, 7, 12, 15, 21, 24 y 36 meses. No use una edad de tamizaje EDI como pauta Huanca.",
+              "questionInfo": "Vigilancia programada: 2, 3, 4, 7, 12, 15, 21, 24 y 36 meses.",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "0",
                 "max": "36",
                 "step": 1,
                 "disallowDecimals": true
               },
               "hideSteppers": true,
+              "readonly": true,
               "validators": []
             },
             {
@@ -70,18 +75,20 @@
                   "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'day') : undefined"
                 },
                 "min": "0",
-                "max": "1100",
+                "max": "1125",
                 "step": 1,
                 "disallowDecimals": true
               },
               "hideSteppers": true,
+              "readonly": true,
               "validators": []
             },
             {
               "label": "Semanas de prematuridad",
               "type": "obs",
-              "required": false,
+              "required": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2",
               "id": "semanasPrematuridad",
+              "questionInfo": "40 menos la edad gestacional al nacer. Escriba 0 si nació con 37 semanas o más.",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "c2380004-0000-4000-8000-000000000004",
@@ -90,8 +97,22 @@
                 "step": 1,
                 "disallowDecimals": true
               },
+              "hide": {
+                "hideWhenExpression": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
               "hideSteppers": true,
-              "validators": []
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "myValue > 0 && myValue < 4",
+                  "message": "Con 37 semanas o más nació a término: escriba 0."
+                },
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 3 && edadCronologicaDias < myValue * 7",
+                  "message": "Aún no llega a las 40 semanas corregidas: reprograme la evaluación."
+                }
+              ]
             },
             {
               "label": "Edad corregida (días)",
@@ -101,35 +122,37 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "c2380003-0000-4000-8000-000000000003",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate && semanasPrematuridad > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2 ? [dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day').add(semanasPrematuridad * 7, 'day'), 'day')].map((dias) => (dias < 0 ? undefined : dias))[0] : undefined"
+                },
                 "min": "0",
-                "max": "1100",
+                "max": "730",
                 "step": 1,
                 "disallowDecimals": true
               },
+              "hide": {
+                "hideWhenExpression": "isEmpty(semanasPrematuridad) || semanasPrematuridad < 4 || dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
               "hideSteppers": true,
+              "readonly": true,
               "validators": []
             },
             {
-              "label": "Pauta registrada en versión anterior",
+              "label": "Pauta de edad a aplicar",
               "type": "obs",
               "required": false,
-              "id": "pautaEdadLegada",
-              "questionInfo": "Campo histórico de solo lectura. La versión anterior mezclaba pautas Huanca y edades de tamizaje EDI; no debe usarse para registros nuevos.",
+              "id": "pautaEdad",
+              "questionInfo": "Según la tabla de la NTS 238, Anexo 10. En prematuros menores de 2 años usa la edad corregida.",
               "questionOptions": {
                 "rendering": "select",
                 "concept": "c2380009-0000-4000-8000-000000000009",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate && (!isEmpty(semanasPrematuridad) || dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2) ? [dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day').add(semanasPrematuridad > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2 ? semanasPrematuridad * 7 : 0, 'day'), 'day')].map((dias) => (dias < 0 || dias > 1125 ? undefined : dias < 90 ? 'c2380121-0000-4000-8000-000000000121' : dias < 180 ? 'c2380124-0000-4000-8000-000000000124' : dias < 270 ? 'c2380125-0000-4000-8000-000000000125' : dias < 365 ? 'c2380126-0000-4000-8000-000000000126' : dias < 548 ? 'c2380127-0000-4000-8000-000000000127' : dias < 730 ? 'c2380128-0000-4000-8000-000000000128' : dias < 913 ? 'c2380129-0000-4000-8000-000000000129' : 'c2380130-0000-4000-8000-000000000130'))[0] : undefined"
+                },
                 "answers": [
                   {
                     "concept": "c2380121-0000-4000-8000-000000000121",
-                    "label": "Recién nacido (legado)"
-                  },
-                  {
-                    "concept": "c2380122-0000-4000-8000-000000000122",
-                    "label": "15 a 21 días (legado)"
-                  },
-                  {
-                    "concept": "c2380123-0000-4000-8000-000000000123",
-                    "label": "2 meses"
+                    "label": "Recién nacido"
                   },
                   {
                     "concept": "c2380124-0000-4000-8000-000000000124",
@@ -137,11 +160,11 @@
                   },
                   {
                     "concept": "c2380125-0000-4000-8000-000000000125",
-                    "label": "6 meses (edad EDI legada)"
+                    "label": "6 meses"
                   },
                   {
                     "concept": "c2380126-0000-4000-8000-000000000126",
-                    "label": "9 meses (edad EDI legada)"
+                    "label": "9 meses"
                   },
                   {
                     "concept": "c2380127-0000-4000-8000-000000000127",
@@ -149,7 +172,7 @@
                   },
                   {
                     "concept": "c2380128-0000-4000-8000-000000000128",
-                    "label": "18 meses (edad EDI legada)"
+                    "label": "18 meses"
                   },
                   {
                     "concept": "c2380129-0000-4000-8000-000000000129",
@@ -157,12 +180,9 @@
                   },
                   {
                     "concept": "c2380130-0000-4000-8000-000000000130",
-                    "label": "30 a 36 meses (legado)"
+                    "label": "30 meses"
                   }
                 ]
-              },
-              "hide": {
-                "hideWhenExpression": "isEmpty(pautaEdadLegada)"
               },
               "readonly": true,
               "validators": []
@@ -691,6 +711,6 @@
   "retired": false,
   "referencedForms": [],
   "uuid": "c2260000-0000-4000-8000-000000000026",
-  "description": "Registro resumido de vigilancia Huanca según NTS 238. Usa edad cronológica/corregida, exige evaluar las cinco áreas y detallar todo hito no logrado. No sustituye la ficha oficial hito por hito.",
+  "description": "Registro resumido de vigilancia Huanca según NTS 238. Calcula la edad corregida y la pauta a aplicar, exige evaluar las cinco áreas y detallar todo hito no logrado. No sustituye la ficha oficial hito por hito.",
   "version": "1.5.0"
 }

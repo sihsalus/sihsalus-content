@@ -80,11 +80,13 @@
                 "disallowDecimals": true
               },
               "hideSteppers": true,
-              "alert": {
-                "alertWhenExpression": "altitud >= 500",
-                "message": "Debe corregir la hemoglobina por altitud antes de clasificar, según NTS 213 y RM 429-2024/MINSA."
-              },
-              "validators": []
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue >= 500",
+                  "message": "Corrija la hemoglobina por altitud antes de clasificar (RM 429-2024/MINSA)."
+                }
+              ]
             },
             {
               "label": "Clasificación de anemia ajustada por edad y altitud",

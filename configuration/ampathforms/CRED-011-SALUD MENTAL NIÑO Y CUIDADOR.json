@@ -60,6 +60,7 @@
               "questionOptions": {
                 "rendering": "select",
                 "concept": "f1000000-0000-4000-8000-000000000028",
+                "defaultValue": "0fbdaaef-29df-49a5-a3a4-7a48e40a1bb4",
                 "answers": [
                   {
                     "concept": "0fbdaaef-29df-49a5-a3a4-7a48e40a1bb4",

@@ -35,7 +35,7 @@ discharge date, the birth-day boundary, Yes/No/unanswered hospitalization, and
 retained duration including zero. The dependency extractor also checks that both
 hospitalization fields can trigger each other's reevaluation.
 
-The seven other existing cases still use `node:vm` and the form engine's date
-library. Neither kind of expression check proves browser behavior or successful
+The CRED corrected-age, Huanca age-table and warning cases also use the real
+evaluator. The remaining cases still use `node:vm` and the form engine's date library. Neither kind of expression check proves browser behavior or successful
 encounter persistence; clinical validation in an authorized environment remains
 separate.
