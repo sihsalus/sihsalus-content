@@ -32,6 +32,7 @@
               "questionOptions": {
                 "rendering": "select",
                 "concept": "c2380001-0000-4000-8000-000000000001",
+                "defaultValue": "c2380102-0000-4000-8000-000000000102",
                 "answers": [
                   {
                     "concept": "c2380102-0000-4000-8000-000000000102",
@@ -49,6 +50,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "c2380043-0000-4000-8000-000000000043",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'year') : undefined"
+                },
                 "min": "4",
                 "max": "11",
                 "step": 1,
@@ -111,6 +115,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "48",
                 "max": "143",
                 "step": 1,
@@ -601,5 +608,5 @@
   "referencedForms": [],
   "uuid": "c2270000-0000-4000-8000-000000000027",
   "description": "Registro resumido de habilidades y conductas esperadas de 4 a 11 años según NTS 238. Conserva pauta y edad en meses, exige detalle por área y calcula EDI hasta 60 meses o interconsulta después de esa edad cuando coexisten ausencia de habilidad y factor de riesgo. No sustituye la lista oficial habilidad por habilidad.",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

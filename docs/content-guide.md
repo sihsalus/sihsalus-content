@@ -354,7 +354,22 @@ La publicación OCL no cambia DEV/QLTY: ambos seguían devolviendo
 aprobar la candidata, coordinar credenciales y despliegue, y guardar/reabrir la
 medición en el flujo del frontend con una cuenta autorizada.
 
-`CRED-001` `1.2.1` conserva la hemoglobina medida y la clasificación confirmada
+Los formularios CRED calculan la edad con la fecha de nacimiento y la fecha de la
+atención. `CRED-004`, `CRED-009`, `CRED-026` y `CRED-028` piden las semanas de
+prematuridad a los menores de 2 años (0 si nació con 37 semanas o más) y calculan la
+edad corregida: edad cronológica menos semanas × 7 días. Es la regla del anexo 10 de la
+NTS 238; la NTS 137 pide lo mismo para EEDP y TPED. `CRED-026` elige con ella la pauta
+de la tabla Huanca, con meses de 30 días hasta los 9 meses, como el numeral 6.6.8.
+En `CRED-009`, `CRED-026` y `CRED-028` la edad es de solo lectura: si no es correcta,
+se corrige la fecha de nacimiento del paciente.
+
+El motor de formularios no muestra la propiedad `alert`. Un aviso que no impide guardar
+se declara como validador `js_expression` con `warnsWhenExpression`. Los de `OBST-011`
+siguen el [manual materno perinatal del MINSA](https://cdn.www.gob.pe/uploads/document/file/7666195/6495083-manual-de-registro-y-codificacion_materno_perinatal_2023_14042023.pdf):
+ácido fólico 500 µg hasta las 13 semanas, hierro 60 mg con ácido fólico 400 µg desde las
+14 y calcio 2 g desde las 20.
+
+`CRED-001` `1.3.0` conserva la hemoglobina medida y la clasificación confirmada
 por el profesional; incluye 500 m en la advertencia de ajuste por altitud y
 admite captura hasta 5500 m, según la tabla 1 de la
 [RM 429-2024/MINSA](https://bvs.minsa.gob.pe/local/fi-admin/RM-429-2024-minsa.pdf).

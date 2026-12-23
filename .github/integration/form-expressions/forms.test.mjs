@@ -28,6 +28,27 @@ const obstetrics = fields('OBST-002-EMBARAZO ACTUAL.json');
 const history = fields('OBST-001-ANTECEDENTES.json');
 const mentalHealth = fields('CRED-011-SALUD MENTAL NIÑO Y CUIDADOR.json');
 const birth = fields('(CRED) Detalles de Nacimiento.json');
+const huanca = fields('CRED-026-HUANCA TEST VIGILANCIA NEURODESARROLLO.json');
+const edi = fields('CRED-009-EDI.json');
+const tped = fields('CRED-028-TPED.json');
+const followUp = fields('CRED-004-SEGUIMIENTO DEL DESARROLLO.json');
+const supplements = fields('OBST-011-SUPLEMENTACIÓN GESTANTE.json');
+const isBlank = (value) => value == null || value === '';
+const validates = (key) => (field, values) => field.validators
+  .filter((validator) => validator[key])
+  .some((validator) => evaluateNative(validator[key], { isEmpty: isBlank, ...values }));
+const fails = validates('failsWhenExpression');
+const warns = validates('warnsWhenExpression');
+const calculate = (field, values) => evaluateAsType(
+  field.questionOptions.calculate.calculateExpression, { dayjs, isEmpty: isBlank, ...values }, () => true,
+);
+// Two years after this birth date are 730 days.
+const childAged = (days, semanasPrematuridad) => ({
+  patient: { birthDate: '2025-01-10' },
+  fechaEvaluacion: dayjs('2025-01-10').add(days, 'day').hour(10).toDate(),
+  edadCronologicaDias: days,
+  semanasPrematuridad,
+});
 const evaluate = (expression, values) => vm.runInNewContext(expression, { dayjs, ...values });
 const date = (value) => dayjs(value).toDate();
 
@@ -118,7 +139,7 @@ test('native evaluator: hospitalization duration disables unless Yes and rejects
 
 test('altitude warning includes the first nonzero adjustment band', () => {
   for (const [altitud, expected] of [[0, false], [499, false], [500, true], [501, true], [5500, true]]) {
-    assert.equal(evaluate(anemia.altitud.alert.alertWhenExpression, { altitud }), expected, `altitude ${altitud}`);
+    assert.equal(warns(anemia.altitud, { myValue: altitud }), expected, `altitude ${altitud}`);
   }
   assert.ok(Number(anemia.altitud.questionOptions.max) >= 5500);
 });
@@ -206,5 +227,82 @@ test('child mental-health results and required plans work without a caregiver vi
     assert.equal(mentalHealth.puntajeTamizaje.required, true);
     assert.equal(mentalHealth.puntajeTamizaje.hide?.hideWhenExpression
       ? evaluate(mentalHealth.puntajeTamizaje.hide.hideWhenExpression, values) : false, false);
+  }
+});
+
+test('native evaluator: corrected age follows the NTS 238 formula until two years', () => {
+  for (const form of [huanca, edi, tped, followUp]) {
+    for (const [days, weeks, expected] of [
+      [130, 8, 74], [130, 4, 102], [56, 8, 0], [729, 8, 673],
+      [130, 3, undefined], [130, 0, undefined], [130, undefined, undefined], [130, null, undefined],
+      [50, 8, undefined], [730, 8, undefined],
+    ]) {
+      assert.equal(calculate(form.edadCorregidaDias, childAged(days, weeks)), expected, `${days} days, ${weeks} weeks`);
+    }
+    assert.ok(extractVariableNames(form.edadCorregidaDias.questionOptions.calculate.calculateExpression)
+      .includes('semanasPrematuridad'));
+  }
+});
+
+test('native evaluator: Huanca uses the age table of NTS 238 with the corrected age', () => {
+  const label = (days, weeks) => {
+    const concept = calculate(huanca.pautaEdad, childAged(days, weeks));
+    return huanca.pautaEdad.questionOptions.answers.find((answer) => answer.concept === concept)?.label;
+  };
+  for (const [days, expected] of [
+    [15, 'Recién nacido'], [89, 'Recién nacido'], [90, '3 meses'], [179, '3 meses'], [180, '6 meses'],
+    [269, '6 meses'], [270, '9 meses'], [364, '9 meses'], [365, '12 meses'], [456, '12 meses'],
+    [548, '18 meses'], [729, '18 meses'],
+  ]) assert.equal(label(days, 0), expected, `${days} days at term`);
+  // From two years on, prematurity is neither asked nor corrected.
+  for (const [days, expected] of [
+    [730, '24 meses'], [912, '24 meses'], [913, '30 meses'], [1125, '30 meses'], [1126, undefined],
+  ]) {
+    assert.equal(label(days, undefined), expected, `${days} days`);
+    assert.equal(label(days, 8), expected, `${days} days, formerly preterm`);
+  }
+  for (const [days, weeks, expected] of [
+    [130, 8, 'Recién nacido'], [146, 8, '3 meses'], [50, 8, undefined], [130, undefined, undefined],
+  ]) assert.equal(label(days, weeks), expected, `${days} days, ${weeks} weeks early`);
+  const variables = extractVariableNames(huanca.pautaEdad.questionOptions.calculate.calculateExpression);
+  assert.ok(variables.includes('semanasPrematuridad') && variables.includes('fechaEvaluacion'));
+});
+
+test('native evaluator: EDI and TPED show the age to apply in months', () => {
+  for (const form of [edi, tped]) {
+    for (const [days, weeks, expected] of [
+      [130, 8, 2], [130, 0, 4], [130, undefined, undefined], [800, undefined, 26], [800, 8, 26],
+    ]) assert.equal(calculate(form.edadAplicableMeses, childAged(days, weeks)), expected, `${days} days, ${weeks} weeks`);
+  }
+});
+
+test('native evaluator: prematurity is required and visible only before two years', () => {
+  for (const form of [huanca, edi, tped, followUp]) {
+    const field = form.semanasPrematuridad;
+    for (const [days, asked] of [[60, true], [729, true], [730, false], [1000, false]]) {
+      assert.equal(evaluateNative(field.required, childAged(days)), asked);
+      assert.equal(evaluateNative(field.hide.hideWhenExpression, childAged(days)), !asked);
+    }
+    for (const [myValue, rejected] of [[undefined, false], [0, false], [1, true], [3, true], [4, false], [20, false]]) {
+      assert.equal(fails(field, { ...childAged(200), myValue }), rejected, `${myValue} weeks`);
+    }
+  }
+  for (const form of [huanca, tped, followUp]) {
+    assert.equal(warns(form.semanasPrematuridad, { ...childAged(55), myValue: 8 }), true);
+    assert.equal(warns(form.semanasPrematuridad, { ...childAged(56), myValue: 8 }), false);
+  }
+  assert.equal(warns(edi.semanasPrematuridad, { ...childAged(84), myValue: 8 }), true);
+  assert.equal(warns(edi.semanasPrematuridad, { ...childAged(85), myValue: 8 }), false);
+});
+
+test('native evaluator: prenatal supplements warn outside their gestational weeks', () => {
+  for (const [id, week, expected] of [
+    ['indicacionAcidoFolico', 13, false], ['indicacionAcidoFolico', 14, true],
+    ['indicacionFierroAcFolico', 13, true], ['indicacionFierroAcFolico', 14, false],
+    ['indicacionCalcio', 19, true], ['indicacionCalcio', 20, false],
+  ]) {
+    assert.equal(warns(supplements[id], { myValue: 30, edadGestacional: week }), expected, `${id} at ${week}`);
+    assert.equal(warns(supplements[id], { myValue: 0, edadGestacional: week }), false);
+    assert.equal(warns(supplements[id], { myValue: 30, edadGestacional: undefined }), false);
   }
 });

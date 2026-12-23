@@ -90,6 +90,22 @@ class AmpathFormIdentityTest(unittest.TestCase):
             validator.expression_references("mode === 'enter' && isEmpty(missingDate) ? today() : myValue"),
         )
 
+    def test_arrow_parameters_are_local_but_unknown_fields_still_fail(self):
+        self.assertEqual(
+            {'missingWeeks'},
+            validator.expression_references('[missingWeeks * 7].map((dias) => (dias < 0 ? undefined : dias))[0]'),
+        )
+
+    def test_rejects_alerts_that_the_form_engine_never_shows(self):
+        self.write_form('alert.json', pages=[{'sections': [{'questions': [{
+            'id': 'altitude', 'type': 'obs',
+            'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
+            'alert': {'alertWhenExpression': 'altitude >= 500', 'message': 'Correct the result'},
+        }]}]}])
+        status, output = self.run_validator()
+        self.assertEqual(1, status, output)
+        self.assertIn('warnsWhenExpression', output)
+
     def test_disabled_expression_rejects_missing_local_question(self):
         self.write_form('disabled.json', pages=[{'sections': [{'questions': [{
             'id': 'duration', 'type': 'obs',

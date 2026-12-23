@@ -32,6 +32,7 @@
               "questionOptions": {
                 "rendering": "select",
                 "concept": "f0000006-0000-4000-8000-000000000006",
+                "defaultValue": "f0000112-0000-4000-8000-000000000112",
                 "answers": [
                   {
                     "concept": "f0000112-0000-4000-8000-000000000112",
@@ -49,6 +50,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaTamizaje && patient.birthDate ? dayjs(fechaTamizaje).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "18",
                 "max": "30",
                 "step": 1,
@@ -195,5 +199,5 @@
   "referencedForms": [],
   "uuid": "c1100000-0000-4000-8000-000000000010",
   "description": "Transcripción auditable del M-CHAT-R/F según NTS 238: exige edad, puntaje 0-20, números de ítems con respuesta de riesgo, clasificación calculada y plan. No sustituye el cuestionario oficial de 20 ítems.",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
