@@ -131,6 +131,17 @@ cuentas en DEV/QLTY. Validar después con una sesión nueva de CRED: creación,
 edición y anulación de una inscripción sintética, además de denegación para un
 perfil de consulta. Revertir retirando solo la asignación añadida.
 
+### Lectura de órdenes y procedimientos en CRED
+
+La decisión del 22/12/2026 añade `Get Care Settings` y `Get Procedures` al perfil
+CRED. El perfil ya abre Órdenes, Medicamentos y Procedimientos, pero el backend
+rechazaba esas consultas con 403. Son permisos de solo lectura.
+
+**Aplicación pendiente:** como en las inscripciones, un administrador autorizado
+debe respaldar `SIHSALUS CRED - Pruebas` en DEV y QLTY y añadir solo estos dos
+permisos. Validar con una sesión nueva que las tres secciones carguen. Revertir
+retirándolos.
+
 ## Propiedad de los metadatos y aplicación
 
 Initializer carga los dos roles de `roles_hospital_operations.csv` y las cinco
