@@ -390,7 +390,7 @@
                   },
                   {
                     "concept": "7160ba29-8f60-440e-aad5-8bec6ab862c1",
-                    "label": "Adbomen blando"
+                    "label": "Abdomen blando"
                   },
                   {
                     "concept": "4cf9f13f-bbac-50db-8fac-85205b58b44c",
@@ -780,5 +780,5 @@
   "referencedForms": [],
   "uuid": "4d8f35e8-338b-4b87-8556-c6a93b8966cf",
   "description": "Pagina 6",
-  "version": "1.4"
+  "version": "1.5"
 }

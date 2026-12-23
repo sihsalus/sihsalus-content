@@ -100,7 +100,7 @@
                 "rendering": "number",
                 "concept": "5b877648-ae50-4d45-ad36-0196042baa1a",
                 "calculate": {
-                  "calculateExpression": "isEmpty(pesoKg) || isEmpty(tallaCm) ? undefined : (pesoKg / ((tallaCm / 100) * (tallaCm / 100)))"
+                  "calculateExpression": "isEmpty(pesoKg) || isEmpty(tallaCm) || tallaCm <= 0 ? undefined : (pesoKg / ((tallaCm / 100) * (tallaCm / 100)))"
                 },
                 "min": "5",
                 "max": "80",
@@ -232,5 +232,5 @@
   "referencedForms": [],
   "uuid": "c2150000-0000-4000-8000-000000000015",
   "description": "Registro antropométrico CRED según NTS 238 y RM 034-2024/MINSA. Diferencia perímetro cefálico en menores de 5 años e IMC/perímetro abdominal desde los 5 años. Las clasificaciones estructuradas quedan pendientes de conceptos específicos por indicador.",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }

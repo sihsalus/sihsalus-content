@@ -222,7 +222,7 @@
                   },
                   {
                     "concept": "01f0de5d-b371-4a61-b5be-69a9ba76b0dc",
-                    "label": "Other family member"
+                    "label": "Otro miembro de la familia"
                   },
                   {
                     "concept": "89e8fba0-cadc-4275-bc6a-9e7df9be7f80",
@@ -321,5 +321,5 @@
   "referencedForms": [],
   "uuid": "a4b778b2-e6cb-4afb-8311-4d8b5326eccd",
   "description": "Pagina 19",
-  "version": "1.4"
+  "version": "1.5"
 }

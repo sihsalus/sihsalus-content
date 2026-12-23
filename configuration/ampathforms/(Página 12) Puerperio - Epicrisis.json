@@ -26,7 +26,14 @@
               },
               "id": "fechaYHoraDeEgreso",
               "datePickerFormat": "both",
-              "label": "Fecha y hora de Egreso"
+              "label": "Fecha y hora de Egreso",
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaYHoraDeIngreso, 'minute')",
+                  "message": "El egreso no puede ser anterior al ingreso."
+                }
+              ]
             },
             {
               "type": "obs",
@@ -239,7 +246,7 @@
                   },
                   {
                     "concept": "6de4fba1-3bfa-4e57-9695-1d37a885ecaf",
-                    "label": "Episiotomia"
+                    "label": "Episiotomía"
                   },
                   {
                     "concept": "628b927c-9f33-44a4-80de-dc9201d2c853",
@@ -247,7 +254,7 @@
                   },
                   {
                     "concept": "b5097518-f9ad-4ac4-a796-e5091e3f0ba9",
-                    "label": "Legra Uterina"
+                    "label": "Legrado uterino"
                   },
                   {
                     "concept": "19f5ff09-9299-42a4-8bf6-1c591e78b8ae",
@@ -263,12 +270,12 @@
                   },
                   {
                     "concept": "4354abfe-71a1-4c45-add0-e78ee7d1fc56",
-                    "label": "Test No Estresante"
+                    "label": "Test de no estrés (TNST)"
                   }
                 ]
               },
               "id": "intervencionesYOProcedimientoRealizados",
-              "label": "Intervenciones y/o Procedimiento Realizados"
+              "label": "Intervenciones y procedimientos realizados"
             },
             {
               "type": "obs",
@@ -406,7 +413,7 @@
     }
   ],
   "description": "Pagina 12",
-  "version": "1.1",
+  "version": "1.2",
   "published": true,
   "encounter": "Control Prenatal",
   "uuid": "d7d10e20-d364-434a-b80c-3a566cfea170",

@@ -1,7 +1,7 @@
 {
   "name": "(Página 4 y 5) Puerperio - Laboratorio",
   "description": "Pagina 4 y 5",
-  "version": "1.3",
+  "version": "1.4",
   "published": true,
   "uuid": "8c67c0a5-058e-440b-a69e-4c04041f5026",
   "retired": false,
@@ -610,17 +610,41 @@
                 "concept": "3f6056ed-17e9-4b3b-98a7-18dc431a7e99",
                 "answers": [
                   {
+                    "concept": "e77ffae6-940a-4541-b74f-170d262b1dff",
+                    "label": "A negativo"
+                  },
+                  {
+                    "concept": "3118917e-3f47-45b5-9e96-7dfe5ff1f8a2",
+                    "label": "A positivo"
+                  },
+                  {
                     "concept": "66ae5a01-49fb-4a8d-8863-706ad9a180c9",
-                    "label": "Ab negativo"
+                    "label": "AB negativo"
                   },
                   {
                     "concept": "0f8d8f64-5b46-41f3-817e-5f25a86f12f0",
-                    "label": "Ab positivo"
+                    "label": "AB positivo"
+                  },
+                  {
+                    "concept": "e8516cd4-76d1-4c8a-b33a-dc67072d32cd",
+                    "label": "B negativo"
+                  },
+                  {
+                    "concept": "887f052f-8460-41a4-84dd-dd2d83129621",
+                    "label": "B positivo"
+                  },
+                  {
+                    "concept": "390ba5f3-43bd-4bf5-9220-b1fca4324cad",
+                    "label": "O negativo"
+                  },
+                  {
+                    "concept": "769b083c-79a9-411e-bbd5-91f61ee008b3",
+                    "label": "O positivo"
                   }
                 ]
               },
               "id": "tipoDeSangre",
-              "label": "Tipo de Sangre"
+              "label": "Grupo sanguíneo"
             },
             {
               "type": "obs",

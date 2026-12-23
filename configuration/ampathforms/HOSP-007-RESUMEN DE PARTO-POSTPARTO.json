@@ -1116,7 +1116,14 @@
                   },
                   "id": "fechaHoraEgreso",
                   "label": "Fecha y hora de Egreso",
-                  "datePickerFormat": "both"
+                  "datePickerFormat": "both",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaHoraDeIngreso, 'minute')",
+                      "message": "El egreso no puede ser anterior al ingreso."
+                    }
+                  ]
                 },
                 {
                   "type": "obs",
@@ -1407,5 +1414,5 @@
   "referencedForms": [],
   "uuid": "af13983c-fd5e-49a1-8795-5e8b150fbed8",
   "description": "Resumen de Parto realizado por el obstetra",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

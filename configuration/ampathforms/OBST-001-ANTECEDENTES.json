@@ -83,8 +83,8 @@
                   "validators": [
                     {
                       "type": "js_expression",
-                      "failsWhenExpression": "arrayContains(myValue, 'dbb7efe1-12d9-58b0-8de2-c218f626ff48') && myValue.length > 1",
-                      "message": "No seleccione Ninguna junto con otros antecedentes."
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'dbb7efe1-12d9-58b0-8de2-c218f626ff48')",
+                      "message": "Seleccione «Ninguna» solo si no hay otros antecedentes."
                     }
                   ]
                 }
@@ -237,8 +237,8 @@
                   "validators": [
                     {
                       "type": "js_expression",
-                      "failsWhenExpression": "arrayContains(myValue, 'dbb7efe1-12d9-58b0-8de2-c218f626ff48') && myValue.length > 1",
-                      "message": "No seleccione Ninguna junto con otros antecedentes."
+                      "failsWhenExpression": "isEmpty(myValue) ? false : myValue.length > 1 && arrayContains(myValue, 'dbb7efe1-12d9-58b0-8de2-c218f626ff48')",
+                      "message": "Seleccione «Ninguna» solo si no hay otros antecedentes."
                     }
                   ]
                 }
@@ -496,7 +496,7 @@
                     "answers": [
                       {
                         "concept": "f7e458ef-8dea-4e53-b429-81664cbeda49",
-                        "label": "Si"
+                        "label": "Sí"
                       },
                       {
                         "concept": "17455a61-ab7d-4bfb-a8d2-68f75a10d5f0",
@@ -634,7 +634,7 @@
                     "answers": [
                       {
                         "concept": "f7e458ef-8dea-4e53-b429-81664cbeda49",
-                        "label": "Si"
+                        "label": "Sí"
                       },
                       {
                         "concept": "17455a61-ab7d-4bfb-a8d2-68f75a10d5f0",
@@ -655,7 +655,7 @@
                     "answers": [
                       {
                         "concept": "f7e458ef-8dea-4e53-b429-81664cbeda49",
-                        "label": "Si"
+                        "label": "Sí"
                       },
                       {
                         "concept": "17455a61-ab7d-4bfb-a8d2-68f75a10d5f0",
@@ -676,7 +676,7 @@
                     "answers": [
                       {
                         "concept": "f7e458ef-8dea-4e53-b429-81664cbeda49",
-                        "label": "Si"
+                        "label": "Sí"
                       },
                       {
                         "concept": "17455a61-ab7d-4bfb-a8d2-68f75a10d5f0",
@@ -761,5 +761,5 @@
   "referencedForms": [],
   "uuid": "af89b9db-8d2c-4151-a233-369cac81fcd6",
   "description": "Registrar antecedentes familiares, personales, obstétricos y vacunas previas",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

@@ -1,7 +1,7 @@
 {
   "name": "Formulario Epicrisis Médica",
   "description": "Formulario para registrar la epicrisis médica del paciente hospitalizado.",
-  "version": "1.1",
+  "version": "1.2",
   "published": true,
   "retired": false,
   "encounter": "Epicrisis Médica HSC",
@@ -65,7 +65,14 @@
                 "rendering": "datetime",
                 "concept": "e911fe60-6d45-40c7-8d65-1ab93b3c77f4"
               },
-              "type": "obs"
+              "type": "obs",
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaDeIngreso) ? false : dayjs(myValue).isBefore(fechaDeIngreso, 'day')",
+                  "message": "La fecha de alta no puede ser anterior a la fecha de ingreso."
+                }
+              ]
             },
             {
               "label": "Persona responsable (si es el caso)",

@@ -35,7 +35,14 @@
                   },
                   "id": "fechaYHoraDeEgreso",
                   "datePickerFormat": "both",
-                  "label": "Fecha y hora de Egreso"
+                  "label": "Fecha y hora de Egreso",
+                  "validators": [
+                    {
+                      "type": "js_expression",
+                      "failsWhenExpression": "isEmpty(myValue) || isEmpty(fechaYHoraDeIngreso) ? false : dayjs(myValue).isBefore(fechaYHoraDeIngreso, 'minute')",
+                      "message": "El egreso no puede ser anterior al ingreso."
+                    }
+                  ]
                 }
               ]
             },
@@ -132,7 +139,7 @@
                       },
                       {
                         "concept": "b5097518-f9ad-4ac4-a796-e5091e3f0ba9",
-                        "label": "Legrado Uterino"
+                        "label": "Legrado uterino"
                       },
                       {
                         "concept": "dae34764-372e-457a-9c5f-2c42d11b6a09",
@@ -156,7 +163,7 @@
                       },
                       {
                         "concept": "4354abfe-71a1-4c45-add0-e78ee7d1fc56",
-                        "label": "Test de no Estres (TNST)"
+                        "label": "Test de no estrés (TNST)"
                       },
                       {
                         "concept": "577a8e94-b062-40ec-9e25-01a4795560d1",
@@ -169,7 +176,7 @@
                     ]
                   },
                   "id": "intervencionesProcedimientoRealizados",
-                  "label": "Intervenciones y/o Procedimiento Realizados"
+                  "label": "Intervenciones y procedimientos realizados"
                 }
               ]
             },
@@ -425,5 +432,5 @@
   "referencedForms": [],
   "uuid": "1e8e1c31-2bd0-47a8-92b8-15c547b8df5c",
   "description": "Resumen de la evolución y tratamiento de un paciente durante su estancia en un centro de salud. En este caso, se trata de una epicrisis obstétrica, que recopila información sobre la atención brindada a una paciente durante el embarazo, parto o postparto.",
-  "version": "1.0.2"
+  "version": "1.0.3"
 }

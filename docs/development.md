@@ -76,7 +76,7 @@ identidades/checksums de Liquibase.
 | --- | --- |
 | [Autorización de rangos](../.github/integration/reference-range-access/README.md) | Core real con datos sintéticos, sin base de datos ni servidor; Java 17. |
 | [MariaDB/Liquibase](../.github/integration/admission-role-reconciliation/README.md) | Migración completa contra MariaDB efímero; Java 21. |
-| [Expresiones de formularios](../.github/integration/form-expressions/README.md) | Expresiones distribuidas y regresión neonatal con el evaluador real del frontend fijado. |
+| [Expresiones de formularios](../.github/integration/form-expressions/README.md) | Compilación de todas las expresiones y pruebas de comportamiento con el evaluador del frontend fijado. |
 | [Initializer](../.github/integration/admission-initializer/README.md) | Tres escenarios históricos y tres de compatibilidad del catálogo con runtime actual fijado; runner desechable de GitHub. |
 
 La autorización de rangos se puede ejecutar sin base de datos ni Docker:
