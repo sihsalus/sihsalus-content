@@ -45,6 +45,17 @@ La NTS 238-MINSA/DGIESP-2025 (página 87) considera normal una temperatura axila
 umbrales críticos: 36.0 °C y 38.0 °C son los que ya tenía la fila de menores de 6 semanas
 y requieren validación clínica.
 
+## Frecuencia cardiaca, frecuencia respiratoria y presión arterial en niños
+
+Los rangos `Normal` siguen la tabla «Valores normales de signos vitales» de la NTS 238
+(página 87), que la norma declara referencia obligatoria. Los umbrales `Critical` siguen
+siendo los de la NT 042. Las franjas de edad no son idénticas: aquí los niños de 2 años usan
+los valores de 3 a 5, y los de 12 usan los de 6 a 11.
+
+Las filas del recién nacido no se han alineado: la norma considera normal una presión
+diastólica desde 20 mmHg y una frecuencia respiratoria hasta 60/min, valores que hoy son
+críticos (`Critical low=35` y `Critical high=60`). Requiere decisión clínica.
+
 ## Codificación en `conceptreferencerange`
 
 `conceptreferencerange` no calcula la prioridad de triaje completa; solo marca rangos para
