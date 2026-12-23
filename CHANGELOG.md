@@ -8,6 +8,14 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### CRED y signos vitales (candidata 1.25.44)
+
+- `SIHSALUS Consulta Externa`, y `Enfermera` que lo hereda, pueden ver y
+  registrar CRED (NTS 238-MINSA/DGIESP-2025, numeral 5.4).
+- Los rangos de temperatura, frecuencia cardiaca, frecuencia respiratoria y
+  presión arterial en menores de 13 años siguen la NTS 238. Los límites
+  absolutos no cambian.
+
 ### Captura clínica (candidata 1.25.43)
 
 - Historia social exige seleccionar el rol del profesional mediante el campo nativo, evitando el envío de un proveedor sin rol (#409).
