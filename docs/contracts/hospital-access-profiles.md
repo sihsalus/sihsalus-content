@@ -9,7 +9,7 @@ La referencia son los permisos efectivos observados en el hospital el
 | Cuenta funcional | Referencia y composición | Permisos efectivos base |
 | --- | --- | ---: |
 | `admision` | `Admision` + `SIHSALUS Login` | 76 |
-| `consulta.externa` | Perfil de consulta de cuentas hospitalarias activas: `Provider` + `SIHSALUS Consulta Externa` + `SIHSALUS Login` | 169 |
+| `consulta.externa` | Perfil de consulta de cuentas hospitalarias activas: `Provider` + `SIHSALUS Consulta Externa` + `SIHSALUS Login` | 181 |
 | `enfermeria.triaje` | `Provider` + `SIHSALUS Enfermero Triaje` + `SIHSALUS Login` | 66 |
 | `farmacia` | `Farmacia` + `Inventory Dispensing` + `Inventory Manager` + `Inventory Reporting` + `Provider` + `SIHSALUS Login` | 103 |
 | `laboratorio` | `Provider` + `SIHSALUS Laboratorio` + `SIHSALUS Login` | 70 |
@@ -130,6 +130,16 @@ sin sustituir sus otros roles. Esta tarea no ejecuta esa operación ni modifica
 cuentas en DEV/QLTY. Validar después con una sesión nueva de CRED: creación,
 edición y anulación de una inscripción sintética, además de denegación para un
 perfil de consulta. Revertir retirando solo la asignación añadida.
+
+### CRED en Consulta Externa y Enfermera
+
+La NTS 238-MINSA/DGIESP-2025, numeral 5.4, define el control de CRED como el realizado
+por el licenciado en enfermería o médico cirujano. `SIHSALUS Consulta Externa` recibe por
+eso lectura y edición de los permisos `app:hoja.clinica.cred.*`, y `Enfermera` los hereda.
+Se excluye `cred.neonatal`, que cubre también la atención inmediata del recién nacido.
+
+El rol no distingue profesiones: si se asigna a otro personal, también verá CRED. La
+asignación de cuentas debe respetar la norma.
 
 ## Propiedad de los metadatos y aplicación
 

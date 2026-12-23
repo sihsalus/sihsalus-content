@@ -60,6 +60,17 @@ CURRENT_CORE_ROLE_ADDITIONS = {
         "privileges": frozenset({"app:indicadores", "app:indicadores.editar", "Get Concepts", "Get Locations", "Get Encounter Types"}),
     },
 }
+# Privileges added to a role that already existed in the historical baseline.
+CURRENT_EXISTING_ROLE_ADDITIONS = {
+    "SIHSALUS Consulta Externa": frozenset({
+        "app:hoja.clinica.cred.antecedentes", "app:hoja.clinica.cred.antecedentes.editar",
+        "app:hoja.clinica.cred.cursoVida", "app:hoja.clinica.cred.cursoVida.editar",
+        "app:hoja.clinica.cred.estimulacionTemprana", "app:hoja.clinica.cred.estimulacionTemprana.editar",
+        "app:hoja.clinica.cred.inmunizaciones", "app:hoja.clinica.cred.inmunizaciones.editar",
+        "app:hoja.clinica.cred.ninoSano", "app:hoja.clinica.cred.ninoSano.editar",
+        "app:hoja.clinica.cred.nutricion", "app:hoja.clinica.cred.nutricion.editar",
+    }),
+}
 ROLES_CHECKSUM = "configuration_checksums/roles/roles-core.checksum"
 LIQUIBASE_CHECKSUM = "configuration_checksums/liquibase/liquibase.checksum"
 UUID_PATTERN = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")

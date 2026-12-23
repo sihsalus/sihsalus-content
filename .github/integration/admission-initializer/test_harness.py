@@ -915,6 +915,13 @@ class HarnessContracts(unittest.TestCase):
         self.assertEqual(actual["user_role"], [])
         self.assertEqual(before["role"], ["Other\tKeep\tother"])
 
+    def test_existing_role_additions_are_limited_to_the_reviewed_cred_access(self):
+        self.assertEqual(guards.CURRENT_EXISTING_ROLE_ADDITIONS, {"SIHSALUS Consulta Externa": frozenset(
+            "app:hoja.clinica.cred." + area + suffix
+            for area in ("antecedentes", "cursoVida", "estimulacionTemprana",
+                         "inmunizaciones", "ninoSano", "nutricion")
+            for suffix in ("", ".editar"))})
+
     def test_emrapi_refresh_adds_only_declared_compatibility_and_then_is_stable(self):
         self.runtime.hospital_compatibility = {"app:home.editar"}
         with patch.object(harness, "CURRENT_EMRAPI_ADDITIONS", frozenset()):
