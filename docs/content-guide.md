@@ -307,6 +307,20 @@ confirmar los mensajes y el flujo de corrección en un entorno autorizado.
 
 ## Contrato clínico de CRED
 
+### Crecimiento y estado nutricional
+
+CRED-015 `1.1.1` deja el IMC sin calcular si falta el peso, falta la talla o
+la talla es cero o negativa durante la edición. Esto evita dividir entre cero
+antes de validar el rango del campo. Se conservan las unidades, la fórmula,
+la precisión y las reglas por edad de `1.1.0`. El helper `calcBMI` del motor
+redondea a un decimal, lo que cambiaría la precisión de este formulario.
+
+Para la revisión del responsable de CRED, usar un registro sintético donde
+el IMC esté visible. Con 25,6 kg y 125 cm el cálculo debe dar 16,384. Cambiar
+la talla a cero, borrar el campo y restaurar 125 cm. Comprobar que se retira
+el resultado anterior durante la corrección y se recupera el mismo valor al
+completar la talla. Confirmar en el flujo de guardado y reapertura.
+
 ### Correcciones de captura de enfermería y lactancia (#405–#408)
 
 Valoración de Enfermería y Ficha de Observación del Amamantamiento conservan

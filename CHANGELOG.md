@@ -8,6 +8,10 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Crecimiento y estado nutricional
+
+- CRED-015 deja el IMC sin calcular mientras la talla sea cero o negativa. Conserva la precisión de los resultados válidos y el esquema histórico.
+
 ### Formularios de Hospitalización y Obstetricia
 
 - Valida el orden de ingreso, reingreso, egreso y suspensión del tratamiento en ocho formularios. Las próximas citas obstétricas se comparan con el día de la atención.

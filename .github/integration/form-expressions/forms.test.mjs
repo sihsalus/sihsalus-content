@@ -173,6 +173,22 @@ for (const [filename, startId, endId, precision] of [
   });
 }
 
+test('CRED growth: BMI waits for a positive height and retains full precision', () => {
+  const { imc } = fields('CRED-015-CRECIMIENTO Y ESTADO NUTRICIONAL.json');
+  const expression = imc.questionOptions.calculate.calculateExpression;
+  const bmi = (pesoKg, tallaCm) => calculateValue(expression, { pesoKg, tallaCm });
+  for (const empty of [undefined, null, '']) {
+    assert.equal(bmi(empty, 125), undefined);
+    assert.equal(bmi(25, empty), undefined);
+  }
+  for (const height of [0, '0', -1]) {
+    assert.equal(bmi(25, height), undefined);
+    assert.equal(bmi(0, height), undefined);
+  }
+  assert.equal(bmi(25, 125), 16);
+  assert.equal(bmi(25.6, 125), 16.384);
+});
+
 test('gestational weeks use the encounter date, full weeks and calendar days', () => {
   const expression = obstetrics.edadGestacionalFUM.questionOptions.calculate.calculateExpression;
   const fum = date('2026-01-01');
