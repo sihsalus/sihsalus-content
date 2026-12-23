@@ -110,6 +110,18 @@ class AmpathFormIdentityTest(unittest.TestCase):
         status, output = self.run_validator()
         self.assertEqual(0, status, output)
 
+    def test_role_list_must_be_visible_without_typing(self):
+        for searchable, expected in ((False, 0), (True, 1), (None, 1)):
+            with self.subTest(searchable=searchable):
+                options = {"rendering": "ui-select-extended"}
+                if searchable is not None:
+                    options["isSearchable"] = searchable
+                self.write_form("role.json", pages=[{"sections": [{"questions": [{
+                    "id": "role", "type": "encounterRole", "questionOptions": options,
+                }]}]}])
+                status, output = self.run_validator()
+                self.assertEqual(expected, status, output)
+
     def test_accepts_native_markdown_control_without_an_observation_concept(self):
         self.write_form("hint.json", pages=[{"sections": [{"questions": [{
             "id": "hint", "type": "control", "questionOptions": {"rendering": "markdown"},

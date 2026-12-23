@@ -399,6 +399,12 @@ def validate_form(path, bundle, encounter_types):
         if not isinstance(options, dict):
             continue
 
+        if node_type == "encounterRole" and options.get("isSearchable") is not False:
+            errors.append(
+                f"{path}: question {node_id!r} must set 'isSearchable' to false; "
+                "otherwise its list opens empty until the user types"
+            )
+
         rendering = options.get("rendering")
         if rendering is not None and (
             not isinstance(rendering, str) or rendering not in SUPPORTED_RENDERINGS

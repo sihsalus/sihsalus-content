@@ -21,6 +21,10 @@ no vacíos y al menos un formulario.
 con archivos sintéticos; las pruebas específicas de CE-001 e historia social
 reutilizan el mismo cálculo de identidad.
 
+La pregunta `encounterRole` declara `isSearchable: false`. Con `true` la lista se abre
+vacía hasta que la persona escribe y, como el rol es obligatorio, el formulario parece
+bloqueado. El validador rechaza cualquier otro valor.
+
 La [guía de contenido](../../docs/content-guide.md) explica el retiro de CE-001
 `1.0.1`, su versión canónica `1.0.4` sin captura SOAP y el formulario propio de examen físico.
 El esquema anterior de consulta externa se conserva completo y se retira de captura. Sus comprobaciones están en
