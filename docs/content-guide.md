@@ -279,6 +279,13 @@ la fecha del encuentro para poder registrar atenciones pasadas.
 | Hoja terapéutica | HOSP-008 `1.0.1` | La suspensión debe coincidir con el inicio o ser posterior. |
 | Próxima cita | OBST-003, OBST-009 y OBST-010 `1.0.2` | Se admite desde el día de la atención, incluso en una captura retrospectiva. |
 
+En estos tres formularios, **Fecha y hora de atención** usa el mismo control
+obligatorio y el validador de fecha de OBST-002. El
+[EncounterValidator del Core de la distribución](https://github.com/openmrs/openmrs-core/blob/a7f6314dd430cbc393313dcfcdc6dd2edecea377/api/src/main/java/org/openmrs/validator/EncounterValidator.java#L79-L90)
+ya exige una fecha de atención y rechaza las posteriores al momento actual.
+El formulario permite corregir esos errores antes de enviar. La próxima cita
+sigue siendo opcional y admite fechas futuras.
+
 En los antecedentes familiares y personales, «Ninguna» o «Ninguno» se
 seleccionan por separado. Cada formulario conserva su respuesta de catálogo
 y obligatoriedad. OBST-001 `1.0.2` usa `sihsalus:521` y exige respuesta.
@@ -299,8 +306,10 @@ confirmar los mensajes y el flujo de corrección en un entorno autorizado.
 1. Registrar un ingreso a las 23:59 y un egreso a las 00:00 del día siguiente.
    Cambiar el ingreso a un minuto después del egreso e intentar guardar.
    Corregirlo y comprobar que se conservan las demás respuestas.
-2. Cargar una atención pasada y ensayar una cita el día previo, el mismo día
-   y el día posterior. Revisar que solo la primera impida guardar.
+2. Intentar dejar la atención sin fecha y luego asignarle una hora futura.
+   Verificar que se requiera corregir ambos casos. Cargar una atención pasada
+   y ensayar una cita el día previo, el mismo día y el día posterior. Revisar
+   que solo la primera cita impida guardar.
 3. Combinar una opción exclusiva con otra respuesta en los dos órdenes.
    Quitar la opción exclusiva y guardar dos respuestas compatibles. Reabrir
    el encuentro y comprobar la lectura de un registro de la versión previa.

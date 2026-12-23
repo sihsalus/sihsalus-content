@@ -252,6 +252,22 @@ class ShippedClinicalMetadataContractTest(unittest.TestCase):
         self.assertNotEqual(validator.ampath_persisted_form_uuid(form["name"], "1.0.1"),
                             validator.ampath_persisted_form_uuid(form["name"], form["version"]))
 
+    def test_encounter_timestamps_follow_the_core_save_contract(self):
+        directory = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        for path in directory.glob("*.json"):
+            form = json.loads(path.read_text())
+            if form.get("retired"):
+                continue
+            for field in validator.walk(form):
+                if field.get("type") != "encounterDatetime":
+                    continue
+                with self.subTest(form=path.name, field=field["id"]):
+                    self.assertIn(field.get("required"), (True, "true"))
+                    self.assertTrue(any(
+                        rule["type"] == "date" and rule.get("allowFutureDates", False) in (False, "false")
+                        for rule in field.get("validators", [])
+                    ), "EncounterValidator rejects future encounters")
+
     def test_cred_referral_writes_canonical_priority_answers(self):
         root = Path(__file__).resolve().parents[2]
         path = root / "configuration/ampathforms/CRED-024-INTERCONSULTA DERIVACIÓN REFERENCIA.json"

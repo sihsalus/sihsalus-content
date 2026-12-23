@@ -19,12 +19,20 @@
               "questions": [
                 {
                   "id": "fechaYHoraAtencion",
-                  "label": "Fecha y hora atención",
+                  "label": "Fecha y hora de atención",
                   "datePickerFormat": "both",
                   "type": "encounterDatetime",
                   "questionOptions": {
                     "rendering": "datetime"
-                  }
+                  },
+                  "required": true,
+                  "validators": [
+                    {
+                      "type": "date",
+                      "allowFutureDates": "false",
+                      "message": "La atención no puede tener una fecha futura"
+                    }
+                  ]
                 },
                 {
                   "label": "Edad gestacional (semanas)",

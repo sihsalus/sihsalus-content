@@ -23,8 +23,16 @@
                     "rendering": "datetime"
                   },
                   "id": "fechaYHoraAtencion",
-                  "label": "Fecha y hora atención",
-                  "datePickerFormat": "both"
+                  "label": "Fecha y hora de atención",
+                  "datePickerFormat": "both",
+                  "required": true,
+                  "validators": [
+                    {
+                      "type": "date",
+                      "allowFutureDates": "false",
+                      "message": "La atención no puede tener una fecha futura"
+                    }
+                  ]
                 },
                 {
                   "type": "obs",
