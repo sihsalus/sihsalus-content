@@ -7,8 +7,8 @@
   "retired": false,
   "referencedForms": [],
   "uuid": "c1130000-0000-4000-8000-000000000003",
-  "description": "Atención odontológica clínica: motivo de consulta, evaluación estomatológica (índices CPO-D, ceo-d e IHOS), riesgo estomatológico, diagnóstico CIE-10, actividades preventivas y recuperativas realizadas, plan de tratamiento y disposición. Complementa el odontograma, que registra los hallazgos por pieza. Basado en la NTS N° 040-MINSA y la Estrategia Sanitaria Nacional de Salud Bucal.",
-  "version": "1.0.0",
+  "description": "Registro clínico de la atención odontológica. Incluye motivo de consulta, índices CPO-D, ceo-d e IHOS, riesgo, diagnóstico estomatológico en texto, actividades realizadas, plan y disposición. Los hallazgos por pieza se registran en el odontograma, regulado por la NTS N.° 188-MINSA/DGIESP-2022.",
+  "version": "1.0.1",
   "pages": [
     {
       "label": "Atención Odontológica",
@@ -205,7 +205,7 @@
           ]
         },
         {
-          "label": "Diagnóstico estomatológico (CIE-10)",
+          "label": "Diagnóstico estomatológico",
           "isExpanded": "true",
           "questions": [
             {

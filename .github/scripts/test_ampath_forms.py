@@ -201,6 +201,36 @@ class AmpathFormIdentityTest(unittest.TestCase):
 
 
 class ShippedClinicalMetadataContractTest(unittest.TestCase):
+    def test_maternal_and_newborn_forms_get_new_identities_for_capture(self):
+        forms = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        versions = {
+            "OBST-011-SUPLEMENTACIÓN GESTANTE": ("1.0.0", "1.1.0"),
+            "(Página 5) ATENCIÓN INMEDIATA DEL RECIÉN NACIDO": ("1.3", "1.4"),
+            "(CRED) Detalles de Nacimiento": ("1.2", "1.3"),
+        }
+        for name, (previous, current) in versions.items():
+            with self.subTest(name=name):
+                form = json.loads((forms / (name + ".json")).read_text())
+                self.assertEqual((name, current), (form["name"], form["version"]))
+                self.assertNotEqual(validator.ampath_persisted_form_uuid(name, previous),
+                                    validator.ampath_persisted_form_uuid(name, current))
+
+    def test_newborn_contact_records_measured_minutes(self):
+        root = Path(__file__).resolve().parents[2]
+        path = root / "configuration/ampathforms/(Página 5) ATENCIÓN INMEDIATA DEL RECIÉN NACIDO.json"
+        form = json.loads(path.read_text())
+        fields = {q.get("id"): q for page in form["pages"] for section in page["sections"] for q in section["questions"]}
+        self.assertNotIn("contactoPielAPiel", fields)
+        duration = fields["duracionContactoPielAPiel"]
+        options = duration["questionOptions"]
+        bundle, errors = validator.load_ocl_bundle()
+        concept = validator.resolve_concept(path, duration, options["concept"], "question", bundle, errors)
+        self.assertEqual([], errors)
+        self.assertEqual(("sihsalus", "3308", "Numeric"), (concept["source"], concept["code"], concept["datatype"]))
+        self.assertEqual("number", options["rendering"])
+        self.assertNotIn("defaultValue", options)
+        self.assertNotIn("max", options)
+
     def test_vitamin_a_writes_a_numeric_dose_in_ui_without_reusing_score(self):
         root = Path(__file__).resolve().parents[2]
         path = root / "configuration/ampathforms/CRED-013-ADMINISTRACIÓN DE VITAMINA A.json"

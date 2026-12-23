@@ -6,6 +6,40 @@ importador masivo nativo de OCL. Es una propuesta revisable: no es un export
 oficial, no está en `configuration/`, no se empaqueta ni se importa automáticamente.
 No hay una segunda definición operativa del catálogo.
 
+## Producto veterinario en el selector de vacunación humana
+
+En la versión OCL `sihsalus:2026-10-22-01`, la pregunta «Vacuna administrada»
+(`sihsalus:4121`) tiene 22 respuestas codificadas y 40 miembros de conjunto.
+La relación `CONCEPT-SET` activa `sihsalus/mappings/659`,
+UUID `08cdc673-a922-58bc-a037-1accf6c54df0`, incluye el producto antirrábico
+de uso veterinario `medicamentos:702` (SISMED 30602).
+La respuesta `inmunizaciones:5340` identifica la vacuna antirrábica humana.
+La norma de rabia humana distingue el registro de vacunación humana y las
+acciones de control en animales. [NTS 131, RM 024-2017/MINSA](https://www.gob.pe/institucion/minsa/normas-legales/190520-024-2017-)
+y [modificatoria RM 1176-2023/MINSA](https://www.gob.pe/institucion/minsa/normas-legales/4985944-1176-2023-minsa).
+
+El formulario de vacunación del frontend combina respuestas, miembros y
+suplementos. El control AMPATH de INMU-001 usa los miembros cuando existen.
+Con la proyección del export, ambas rutas ofrecen el producto veterinario.
+Una prueba local retiró únicamente esa membresía de la proyección. En ambas
+rutas desapareció el producto veterinario y el selector del workspace conservó
+la vacuna humana. [Workspace de vacunación](https://github.com/sihsalus/sihsalus-frontend/blob/3bb09899ef862cb590428cb40303d3ec34dec796/packages/apps/esm-patient-immunizations-app/src/hooks/useImmunizationsConceptSet.ts)
+y [datasource AMPATH](https://github.com/sihsalus/sihsalus-frontend/blob/3bb09899ef862cb590428cb40303d3ec34dec796/packages/libs/esm-form-engine-lib/src/datasources/select-concept-answers-datasource.ts).
+
+El [lote JSONL para revisión](2026-12-04-human-immunization-membership.draft.jsonl)
+contiene una sola operación. El importador nativo interpreta `DELETE` sobre un
+mapping como una retirada versionada. Si no encuentra la relación indicada,
+devuelve `NOT_FOUND`. El lote está fuera de la configuración distribuida.
+[Implementación de OCL](https://github.com/sihsalus/sihsalus-terminology/blob/e82791c0ad1e0ca0e685e550e279f52b0136c5c1/apps/api/core/importers/models.py#L679-L693).
+
+Terminología debe verificar fuente, ID, UUID y extremos de la relación en HEAD
+antes de aprobar su retirada y publicar el export. Farmacia e Inmunizaciones deben comprobar la selección para
+uso humano. La corrección propuesta conserva el producto en el catálogo
+logístico y las identidades de las observaciones anteriores. La aceptación
+requiere importar el export oficial en instalación nueva y en actualización:
+comprobar en REST y en ambos selectores que la membresía se retiró, y que los
+registros históricos conservan su producto.
+
 ## Evidencia
 
 Se consultó todo el bundle y HEAD institucional mediante HTTPS autenticado de

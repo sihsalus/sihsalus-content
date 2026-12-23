@@ -208,3 +208,14 @@ test('child mental-health results and required plans work without a caregiver vi
       ? evaluate(mentalHealth.puntajeTamizaje.hide.hideWhenExpression, values) : false, false);
   }
 });
+
+test('family planning records counselling independently of method selection', () => {
+  const { consejeriaBrindada, metodo } = fields('PF-001-CONSEJERÍA Y MÉTODO ANTICONCEPTIVO.json');
+  assert.equal(consejeriaBrindada.required, true);
+  assert.equal(metodo.required, false);
+  assert.equal(metodo.defaultValue, undefined);
+  assert.equal(metodo.questionOptions.calculate, undefined);
+  assert.equal(metodo.questionOptions.concept, 'f0000014-0000-4000-8000-000000000014');
+  assert.equal(metodo.questionOptions.answers.find(answer => answer.label === 'DIU')?.concept,
+    'f0000145-0000-4000-8000-000000000145');
+});

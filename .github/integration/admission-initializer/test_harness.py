@@ -623,14 +623,17 @@ class HarnessContracts(unittest.TestCase):
         for filename in harness.REVIEWED_FORMS:
             (self.root / "ampathforms" / filename).write_bytes(schema)
         (self.root / "conceptreferencerange/conceptreferencerange_laboratory.csv").write_text(
-            "Uuid,Criteria\n" + "".join(identifier + ",false\n" for identifier in harness.REVIEWED_RANGES))
+            "Uuid,Criteria\n" + "".join(identifier + ",false\n" for identifier in harness.REVIEWED_RANGES)
+            + "synthetic-dated-range,$date != null\n")
         schema_hash = harness.hashlib.md5(b'{"name":"Synthetic form","version":"2","published":true,"retired":false}').hexdigest()
         criteria_hash = harness.hashlib.md5(b"false").hexdigest()
+        saved_ranges = sorted([identifier + "\t" + criteria_hash for identifier in harness.REVIEWED_RANGES]
+                              + ["synthetic-dated-range\t" + harness.hashlib.md5(b"$date != null").hexdigest()])
         previous = ["old-uuid\t10\t1\t0\told-schema-hash"]
         current = ["old-uuid\t10\t1\t1\told-schema-hash", f"new-uuid\t11\t2\t0\t{schema_hash}"]
         self.runtime.form_schema_snapshot = Mock(return_value=current)
         self.runtime.query = Mock(side_effect=lambda db, sql:
-            [criteria_hash] if "concept_reference_range" in sql else [f"2\t1\t0\t{schema_hash}"])
+            saved_ranges if "concept_reference_range" in sql else [f"2\t1\t0\t{schema_hash}"])
         with patch.object(harness, "emit"):
             self.assertEqual(current, self.runtime.check_clinical_form_updates("synthetic", "upgrade", previous))
             self.runtime.form_schema_snapshot.return_value = [current[0].replace("old-schema-hash", "changed")]

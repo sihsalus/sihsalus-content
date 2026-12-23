@@ -8,6 +8,14 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Revisión normativa peruana (candidata 1.25.45)
+
+- PF-001 permite registrar solo la consejería. ODONT-003 identifica el diagnóstico en texto. Los encuentros de tamizaje de VIH y cáncer y los programas de tuberculosis, vacunación de gestantes, planificación familiar y atención de personas adultas mayores precisan su alcance y referencias.
+- OBST-011 registra la suplementación indicada sin deducir una pauta de la semana gestacional. La atención neonatal acepta la duración observada del contacto piel a piel, y CRED permite consignar el resultado de tamizaje que consta en el informe. Las nuevas versiones conservan los esquemas anteriores. El tablero CRED requiere la actualización coordinada para mostrar ambos campos.
+- Cuarenta y un criterios de laboratorio evalúan la edad a la fecha de la observación. Se conservan los límites, unidades y UUID. El contrato documenta tres intervalos de leucocitos dependientes de horas y una discrepancia de proteínas totales que requieren revisión de Laboratorio.
+- Se documentan la directiva FUA V.02 y el registro modular del SIS. Terminología e Inmunizaciones tienen propuestas de retiro versionado para 20 códigos CIE-10 y una relación a un producto veterinario. Los lotes de revisión se distribuyen en la documentación del repositorio y quedan fuera del paquete de Initializer.
+- La [revisión de los dominios del paquete](docs/audits/2026-12-04-revision-normativa.md) enlaza las fuentes primarias, delimita la cobertura y asigna las decisiones pendientes.
+
 ### Captura clínica (candidata 1.25.43)
 
 - Historia social exige seleccionar el rol del profesional mediante el campo nativo, evitando el envío de un proveedor sin rol (#409).
