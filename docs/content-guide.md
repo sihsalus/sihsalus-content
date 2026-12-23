@@ -286,12 +286,27 @@ ya exige una fecha de atención y rechaza las posteriores al momento actual.
 El formulario permite corregir esos errores antes de enviar. La próxima cita
 sigue siendo opcional y admite fechas futuras.
 
-En los antecedentes familiares y personales, «Ninguna» o «Ninguno» se
-seleccionan por separado. Cada formulario conserva su respuesta de catálogo
-y obligatoriedad. OBST-001 `1.0.2` usa `sihsalus:521` y exige respuesta.
-HOSP-002 `1.0.1` y OBST-010 `1.0.2` usan `sihsalus:3569` y admiten el campo
-vacío. En la consejería de OBST-003, «No se hizo» y «No aplica» son opciones
-exclusivas. Se pueden seleccionar varias actividades realizadas.
+Los antecedentes familiares y personales de HOSP-002 `1.0.2` y OBST-010
+`1.0.3` ofrecen las mismas respuestas que OBST-001 `1.0.2`. Solo OBST-001
+exige una respuesta. «Ninguna» se selecciona por separado. En la consejería
+de OBST-003, «No se hizo» y «No aplica» son opciones exclusivas. Se pueden
+seleccionar varias actividades realizadas.
+
+Para las capturas nuevas se reutilizan respuestas activas del catálogo
+`sihsalus` vinculadas a las preguntas 9 y 29. Las versiones anteriores de
+HOSP-002 y OBST-010 tenían las siguientes diferencias.
+
+| Opción | Código anterior | Código para las nuevas capturas |
+| --- | --- | --- |
+| Ausencia de antecedentes familiares o personales | 3569, Ninguno | 521, Ninguna |
+| Diabetes | 309, Diabetes mellitus | 3300, Antecedente personal de diabetes |
+| Coca | 430, abuso de cocaína | 3301, Antecedente personal de coca |
+| Tabaco | 961, Consumidor de tabaco | 3302, Antecedente personal de tabaco |
+
+La etiqueta «Coca» de una captura anterior no permite inferir qué quiso
+registrar el profesional. No se reclasifican observaciones ni se equiparan
+los códigos en lectores o informes. Cualquier revisión de registros previos
+corresponde a los responsables clínicos y de terminología.
 
 El [loader de Initializer](https://github.com/sihsalus/openmrs-module-initializer/blob/806aec0a11fbb6b582629ecb2c89992e2e46107e/api/src/main/java/org/openmrs/module/initializer/api/loaders/AmpathFormsLoader.java#L106-L163)
 crea la nueva identidad por nombre y versión y retira la anterior. Los
@@ -330,6 +345,9 @@ confirmar los mensajes y el flujo de corrección en un entorno autorizado.
 4. Con el responsable de Laboratorio, abrir las cuatro listas de grupo
    sanguíneo sin escribir. Comprobar las ocho opciones, guardar una respuesta
    que antes faltaba en puerperio y reabrir un registro anterior del grupo AB.
+5. Con Obstetricia y Terminología, seleccionar diabetes, coca y tabaco y
+   comprobar los tres códigos guardados en un encuentro sintético nuevo.
+   Verificar que una historia de la versión anterior conserva sus códigos.
 
 ## Contrato clínico de CRED
 

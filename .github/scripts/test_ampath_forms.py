@@ -295,6 +295,18 @@ class ShippedClinicalMetadataContractTest(unittest.TestCase):
                 for actual, expected in choices.values():
                     self.assertEqual(expected, actual)
 
+    def test_personal_history_records_the_specific_history_concepts(self):
+        form = json.loads((validator.FORM_DIR / "OBST-001-ANTECEDENTES.json").read_text())
+        field, = (node for node in validator.walk(form) if node.get("id") == "antecedentesPersonales")
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+        choices = {a["label"]: a["concept"] for a in field["questionOptions"]["answers"]}
+        for label, code in (("Diabetes", "3300"), ("Coca", "3301"), ("Tabaco", "3302")):
+            with self.subTest(answer=label):
+                concept, = bundle["active_by_external_id"][choices[label]]
+                self.assertEqual(("sihsalus", code), (concept["source"], concept["code"]))
+                self.assertIn(("sihsalus", code), bundle["q_and_a_targets"][("sihsalus", "29")])
+
     def test_cred_referral_writes_canonical_priority_answers(self):
         root = Path(__file__).resolve().parents[2]
         path = root / "configuration/ampathforms/CRED-024-INTERCONSULTA DERIVACIÓN REFERENCIA.json"

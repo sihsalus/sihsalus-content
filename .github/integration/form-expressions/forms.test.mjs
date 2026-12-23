@@ -240,17 +240,18 @@ function checkExclusiveAnswers(field, exclusive) {
   }
 }
 
-for (const [filename, none, required] of [
-  ['OBST-001-ANTECEDENTES.json', 'dbb7efe1-12d9-58b0-8de2-c218f626ff48', true],
-  ['HOSP-002-HISTORIA CLÍNICA OBSTÉTRICA-PARTO.json', 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530', false],
-  ['OBST-010-SERVICIO DE OBSTETRICIA.json', 'c69b424f-4d9c-4ba9-aeae-045ff5a5e530', false],
+for (const [filename, required] of [
+  ['OBST-001-ANTECEDENTES.json', true],
+  ['HOSP-002-HISTORIA CLÍNICA OBSTÉTRICA-PARTO.json', false],
+  ['OBST-010-SERVICIO DE OBSTETRICIA.json', false],
 ]) {
   test(`${filename}: absence of history is exclusive and never inferred from an empty answer`, () => {
     const form = fields(filename);
     for (const id of ['antecedentesFamiliares', 'antecedentesPersonales']) {
       assert.equal(form[id].required ?? false, required, id);
       assert.equal(form[id].defaultValue, undefined, id);
-      checkExclusiveAnswers(form[id], [none]);
+      assert.deepEqual(form[id].questionOptions.answers, history[id].questionOptions.answers, id);
+      checkExclusiveAnswers(form[id], ['dbb7efe1-12d9-58b0-8de2-c218f626ff48']);
     }
   });
 }

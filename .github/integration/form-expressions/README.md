@@ -39,7 +39,8 @@ hospitalization fields can trigger each other's reevaluation.
 Admission, discharge, treatment and follow-up tests cover missing dates,
 historical encounters, midnight, same-minute values and the dependency on the
 starting field. Checkbox tests exercise each answer on its own and every
-ordered pair, including the two separate absence concepts in the catalog.
+ordered pair. The obstetric history lists must agree with OBST-001 on both
+labels and concept UUIDs, including the explicit absence answer.
 The test context supplies the date library and the small subset of helpers
 used by these cases. Browser rendering, saving an encounter and clinical
 acceptance still require separate checks in an authorized environment.
