@@ -1,7 +1,7 @@
 {
   "name": "Formulario Hoja de Referencia",
   "description": "Formulario para registrar la hoja de referencia institucional del paciente.",
-  "version": "1.1",
+  "version": "1.2",
   "published": true,
   "retired": false,
   "encounter": "Referencia del Paciente HSC",
@@ -46,7 +46,7 @@
                 "answers": [
                   {
                     "concept": "f7e458ef-8dea-4e53-b429-81664cbeda49",
-                    "label": "Si"
+                    "label": "Sí"
                   },
                   {
                     "concept": "17455a61-ab7d-4bfb-a8d2-68f75a10d5f0",

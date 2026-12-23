@@ -139,7 +139,7 @@
                       },
                       {
                         "concept": "b5097518-f9ad-4ac4-a796-e5091e3f0ba9",
-                        "label": "Legrado Uterino"
+                        "label": "Legrado uterino"
                       },
                       {
                         "concept": "dae34764-372e-457a-9c5f-2c42d11b6a09",
@@ -163,7 +163,7 @@
                       },
                       {
                         "concept": "4354abfe-71a1-4c45-add0-e78ee7d1fc56",
-                        "label": "Test de no Estres (TNST)"
+                        "label": "Test de no estrés (TNST)"
                       },
                       {
                         "concept": "577a8e94-b062-40ec-9e25-01a4795560d1",
@@ -176,7 +176,7 @@
                     ]
                   },
                   "id": "intervencionesProcedimientoRealizados",
-                  "label": "Intervenciones y/o Procedimiento Realizados"
+                  "label": "Intervenciones y procedimientos realizados"
                 }
               ]
             },

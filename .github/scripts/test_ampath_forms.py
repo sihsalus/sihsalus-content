@@ -152,6 +152,7 @@ class AmpathFormIdentityTest(unittest.TestCase):
 
     def test_rejects_ambiguous_or_invalid_literal_options(self):
         for answers in (
+            [{"value": "Uno", "label": "Misma opción"}, {"value": "Dos", "label": " MISMA   opción "}],
             [{"value": "Gradual", "concept": "synthetic-concept", "label": "Inicio gradual"}],
             [{"value": "", "label": "Vacío"}],
             [{"value": {"unexpected": True}, "label": "Objeto"}],
@@ -267,6 +268,32 @@ class ShippedClinicalMetadataContractTest(unittest.TestCase):
                         rule["type"] == "date" and rule.get("allowFutureDates", False) in (False, "false")
                         for rule in field.get("validators", [])
                     ), "EncounterValidator rejects future encounters")
+
+    def test_blood_group_selectors_offer_every_active_answer_in_spanish(self):
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+        question = "3f6056ed-17e9-4b3b-98a7-18dc431a7e99"
+        allowed = bundle["q_and_a_targets"][("sihsalus", "865")]
+        self.assertEqual(8, len(allowed))
+        directory = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        for filename in (
+            "(Página 16) Epicrisis.json",
+            "(Página 4 y 5) Puerperio - Laboratorio.json",
+            "OBST-004-FICHA PLAN DE PARTO-PRIMERA CONSULTA.json",
+            "OBST-004-FICHA PLAN DE PARTO.json",
+        ):
+            with self.subTest(form=filename):
+                form = json.loads((directory / filename).read_text())
+                options, = (node for node in validator.walk(form) if node.get("concept") == question)
+                self.assertEqual("select", options["rendering"])
+                choices = {}
+                for answer in options["answers"]:
+                    concept, = bundle["active_by_external_id"][answer["concept"]]
+                    group, sign = concept["display_name"].split()
+                    choices[(concept["source"], concept["code"])] = (answer["label"], f"{group.upper()} {sign.lower()}")
+                self.assertEqual(allowed, choices.keys())
+                for actual, expected in choices.values():
+                    self.assertEqual(expected, actual)
 
     def test_cred_referral_writes_canonical_priority_answers(self):
         root = Path(__file__).resolve().parents[2]

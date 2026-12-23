@@ -298,6 +298,20 @@ crea la nueva identidad por nombre y versión y retira la anterior. Los
 esquemas históricos y sus encuentros se conservan. Las reglas de captura se
 aplican en el motor de formularios y dejan intactas las observaciones previas.
 
+### Listas de respuestas
+
+El grupo sanguíneo (`sihsalus:865`) ofrece las ocho respuestas activas del
+catálogo OCL en Laboratorio de Puerperio `1.4`, Epicrisis de la página 16
+`1.7` y las dos fichas de plan de parto que lo solicitan (`OBST-004` `1.0.1`).
+El laboratorio ofrecía únicamente las dos opciones AB. Las cuatro listas
+mantienen los UUID de las respuestas previas y muestran nombres en español.
+
+El control `select` muestra las opciones al abrirlo. El transformador de
+`select-concept-answers` de la versión evaluada fuerza la búsqueda por texto.
+La prueba de contrato compara cada lista explícita con los destinos activos
+`Q-AND-A` de la pregunta y comprueba los nombres. El validador detecta
+opciones vacías o con la misma etiqueta aunque cambien espacios o mayúsculas.
+
 ### Revisión guiada con datos sintéticos
 
 Antes de integrar, los responsables de Hospitalización y Obstetricia deben
@@ -313,6 +327,9 @@ confirmar los mensajes y el flujo de corrección en un entorno autorizado.
 3. Combinar una opción exclusiva con otra respuesta en los dos órdenes.
    Quitar la opción exclusiva y guardar dos respuestas compatibles. Reabrir
    el encuentro y comprobar la lectura de un registro de la versión previa.
+4. Con el responsable de Laboratorio, abrir las cuatro listas de grupo
+   sanguíneo sin escribir. Comprobar las ocho opciones, guardar una respuesta
+   que antes faltaba en puerperio y reabrir un registro anterior del grupo AB.
 
 ## Contrato clínico de CRED
 
