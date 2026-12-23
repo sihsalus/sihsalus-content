@@ -38,23 +38,20 @@ Pediátrico preescolar:
 - Frecuencia respiratoria `> 40/min` sin fiebre.
 - Saturación de oxígeno `<= 85%`.
 
-## Temperatura en niños
+## Signos vitales normales en niños
 
-La NTS 238-MINSA/DGIESP-2025 (página 87) considera normal una temperatura axilar de
-36.5 °C a 37.5 °C. Las filas de 0 a menos de 13 años usan ese rango. La norma no fija
-umbrales críticos: 36.0 °C y 38.0 °C son los que ya tenía la fila de menores de 6 semanas
-y requieren validación clínica.
+Los rangos `Normal` de frecuencia cardiaca, frecuencia respiratoria, presión arterial y
+temperatura siguen la NTS 238-MINSA/DGIESP-2025, página 87, que declara su tabla referencia
+obligatoria. Se usan sus franjas: 0–28 días, 1–12 meses, 1–2 años, 3–5 años y 6–11 años. La
+última fila se extiende a los 12 años, que la norma no cubre.
 
-## Frecuencia cardiaca, frecuencia respiratoria y presión arterial en niños
+La norma no fija umbrales críticos. Decisiones propias, pendientes de validación clínica:
 
-Los rangos `Normal` siguen la tabla «Valores normales de signos vitales» de la NTS 238
-(página 87), que la norma declara referencia obligatoria. Los umbrales `Critical` siguen
-siendo los de la NT 042. Las franjas de edad no son idénticas: aquí los niños de 2 años usan
-los valores de 3 a 5, y los de 12 usan los de 6 a 11.
-
-Las filas del recién nacido no se han alineado: la norma considera normal una presión
-diastólica desde 20 mmHg y una frecuencia respiratoria hasta 60/min, valores que hoy son
-críticos (`Critical low=35` y `Critical high=60`). Requiere decisión clínica.
+- Frecuencia respiratoria del recién nacido: la NTS 238 admite hasta 60/min y la NT 042 marca
+  prioridad I desde 60/min. Se conserva `Critical high=60` y `Normal high=59`.
+- Presión diastólica del recién nacido: `Critical low=15`, por debajo del mínimo normal de 20.
+- Temperatura: menores de 6 semanas, 36.0 y 38.0 °C; hasta 1 año, 35.5 y 38.0 °C; de 1 a 12
+  años, 35.0 y 39.0 °C. Entre el límite normal y el crítico el valor se marca alto o bajo.
 
 ## Codificación en `conceptreferencerange`
 
@@ -82,7 +79,7 @@ conceptos numéricos. Por eso:
 - `Absolute low` / `Absolute high` replican, lado por lado, los límites técnicos del
   `ConceptNumeric` incluido en el export OCL. Quedan vacíos cuando el concepto no define ese lado;
   no se derivan de los intervalos normales ni de la NT 042.
-- La frecuencia respiratoria infantil se alinea a la norma separando `0 - <2 meses` y `2 meses - <1 año`.
+- La frecuencia respiratoria infantil se alinea a la norma separando `0 - 28 días`, `29 días - <2 meses` y `2 meses - <1 año`.
 - Las 26 filas rotuladas como `gestante` requieren sexo femenino, una inscripción activa en el
   programa `Madre Gestante` evaluada en `$date` y una observación previa de
   `Edad gestacional (semanas actuales)` (`1e35f0dd-...`), concepto producido por siete
