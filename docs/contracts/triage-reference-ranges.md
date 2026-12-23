@@ -38,6 +38,13 @@ Pediátrico preescolar:
 - Frecuencia respiratoria `> 40/min` sin fiebre.
 - Saturación de oxígeno `<= 85%`.
 
+## Temperatura en niños
+
+La NTS 238-MINSA/DGIESP-2025 (página 87) considera normal una temperatura axilar de
+36.5 °C a 37.5 °C. Las filas de 0 a menos de 13 años usan ese rango. La norma no fija
+umbrales críticos: 36.0 °C y 38.0 °C son los que ya tenía la fila de menores de 6 semanas
+y requieren validación clínica.
+
 ## Codificación en `conceptreferencerange`
 
 `conceptreferencerange` no calcula la prioridad de triaje completa; solo marca rangos para
