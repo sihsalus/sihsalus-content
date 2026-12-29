@@ -1,5 +1,5 @@
 Uuid,Void/Retire,Name,Description
-a0b03050-c99b-11e0-9572-0800200c9a66,,Unknown,"Encounter role para proveedores heredados sin rol definido"
+a0b03050-c99b-11e0-9572-0800200c9a66,,No especificado,"Atenciones registradas sin indicar el rol del profesional"
 240b26f9-dd88-4172-823d-4a8bfeb7841f,,Médico Responsable,"Profesional médico responsable de la atención según Ley N° 29414"
 bd16c32b-6784-45e6-9504-df1cfe0b62e5,,Enfermera de Triaje,"Profesional de enfermería capacitado en clasificación de riesgo según la NT N° 042-MINSA/DGSP-V.01"
 bebe2266-abbb-4f3c-b28b-a5b47406fff5,,Responsable del registro de signos vitales,"Profesional o personal asistencial responsable de tomar y registrar los signos vitales y mediciones antropométricas en la historia clínica"

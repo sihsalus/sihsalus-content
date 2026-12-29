@@ -137,7 +137,7 @@
         "SIHSALUS Consulta Externa",
         "SIHSALUS Login"
       ],
-      "referenceBasis": "Perfil de consulta de usuarios hospitalarios activos; se excluye FUA de la cuenta genérica retirada",
+      "referenceBasis": "Perfil de consulta de usuarios hospitalarios activos; se excluye FUA de la cuenta genérica retirada; CRED añadido según NTS 238, 5.4",
       "expectedPrivileges": [
         "Add Allergies",
         "Add Encounters",
@@ -273,6 +273,18 @@
         "app:hoja.clinica.condiciones.editar",
         "app:hoja.clinica.consultaExterna",
         "app:hoja.clinica.consultaExterna.editar",
+        "app:hoja.clinica.cred.antecedentes",
+        "app:hoja.clinica.cred.antecedentes.editar",
+        "app:hoja.clinica.cred.cursoVida",
+        "app:hoja.clinica.cred.cursoVida.editar",
+        "app:hoja.clinica.cred.estimulacionTemprana",
+        "app:hoja.clinica.cred.estimulacionTemprana.editar",
+        "app:hoja.clinica.cred.inmunizaciones",
+        "app:hoja.clinica.cred.inmunizaciones.editar",
+        "app:hoja.clinica.cred.ninoSano",
+        "app:hoja.clinica.cred.ninoSano.editar",
+        "app:hoja.clinica.cred.nutricion",
+        "app:hoja.clinica.cred.nutricion.editar",
         "app:hoja.clinica.estadoVitalPaciente",
         "app:hoja.clinica.formulariosClinicos",
         "app:hoja.clinica.historiaSocial",
@@ -307,7 +319,9 @@
         "app:home.interconsultas",
         "app:home.interconsultas.editar",
         "app:home.tabla.consultas.activas",
-        "app:opciones.busquedaPaciente"
+        "app:opciones.busquedaPaciente",
+        "app:referencias",
+        "app:referencias.editar"
       ]
     },
     "enfermeria.triaje": {
@@ -1090,6 +1104,7 @@
         "app:opciones.registrarPaciente",
         "app:programacionTurnosRecursos",
         "app:referencias",
+        "app:referencias.editar",
         "app:reportes",
         "app:serviciosFacturables"
       ]
@@ -1341,6 +1356,7 @@
         "Edit Visits",
         "Form Entry",
         "Get Allergies",
+        "Get Care Settings",
         "Get Concept Classes",
         "Get Concept Datatypes",
         "Get Concept Sources",
@@ -1366,6 +1382,7 @@
         "Get Person Attribute Types",
         "Get Privileges",
         "Get Problems",
+        "Get Procedures",
         "Get Programs",
         "Get Providers",
         "Get Queue Entries",

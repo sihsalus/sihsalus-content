@@ -24,7 +24,7 @@ from guards import (
     BACKEND, DISTRO_SHA, IMAGE_CONTENT_SHA, IMAGE_CONTENT_VERSION, BASELINE_SHA, DATABASE_IMAGE, DATABASE,
     OWNER_LABEL, CANONICAL_ROLE, LEGACY_ROLE, CANONICAL_UUID, EMRAPI_ROLES, CHANGESET,
     INITIALIZER_VERSION, ROLES_FILE, CURRENT_ADMISSION_ADDITIONS, CURRENT_EMRAPI_ADDITIONS, CURRENT_CORE_ROLE_ADDITIONS,
-    ROLES_CHECKSUM, LIQUIBASE_CHECKSUM, UUID_PATTERN, STRICT_JAVA, HarnessFailure,
+    CURRENT_EXISTING_ROLE_ADDITIONS, ROLES_CHECKSUM, LIQUIBASE_CHECKSUM, UUID_PATTERN, STRICT_JAVA, HarnessFailure,
     require, checked, validate_runner, properties, extract_archive,
     single_file_archive, assemble, validate_assembly, sql_string, admission_privileges,
     OCL_BACKEND, OCL_DISTRO_SHA, OCL_BASELINE_SHA, OCL_BASELINE_VERSION,
@@ -38,8 +38,21 @@ REVIEWED_FORMS = ("CRED-001-TAMIZAJE DE ANEMIA.json", "OBST-002-EMBARAZO ACTUAL.
                   "CE-SOAP-001-NOTA SOAP.json", "CE-001-CONSULTA EXTERNA.json",
                   "OBST-001-ANTECEDENTES.json", "OBST-006-PUERPERIO INMEDIATO.json",
                   "HOSP-010-EPICRISIS OBSTÉTRICO-POSTPARTO.json",
+                  "OBST-003-ATENCIÓN PRENATAL.json", "OBST-005-PARTO O ABORTO.json",
+                  "OBST-008-REINGRESO MATERNO.json",
+                  "OBST-009-CONTROL DE PUERPERIO.json", "OBST-010-SERVICIO DE OBSTETRICIA.json",
+                  "(Página 12) Puerperio - Epicrisis.json", "(Página 14) Puerperio - Informe de Alta.json",
+                  "FormularioEpicrisisMédica.json", "HOSP-002-HISTORIA CLÍNICA OBSTÉTRICA-PARTO.json",
+                  "HOSP-007-RESUMEN DE PARTO-POSTPARTO.json", "HOSP-008-HOJA TERAPÉUTICA.json",
+                  "HOSP-012-INFORME DE ALTA.json",
+                  "(Página 4 y 5) Puerperio - Laboratorio.json", "(Página 16) Epicrisis.json",
+                  "OBST-004-FICHA PLAN DE PARTO.json", "OBST-004-FICHA PLAN DE PARTO-PRIMERA CONSULTA.json",
+                  "(Página 19) PRIMERA ENTREVISTA EN BUSCA DE FACTORES DE RIESGO (0 - 30 meses).json",
+                  "(Página 6) EVALUACIÓN CÉFALO-CAUDAL Y NEUROLÓGICO DEL RECIÉN NACIDO.json",
+                  "FormularioHojaDeReferencia.json",
                   "CRED-011-SALUD MENTAL NIÑO Y CUIDADOR.json",
                   "CRED-013-ADMINISTRACIÓN DE VITAMINA A.json",
+                  "CRED-015-CRECIMIENTO Y ESTADO NUTRICIONAL.json",
                   "CRED-024-INTERCONSULTA DERIVACIÓN REFERENCIA.json",
                   "INMU-001-REGISTRO DE VACUNACIÓN.json")
 REVIEWED_RANGES = (
@@ -125,7 +138,7 @@ class Harness:
         self.docker_config.mkdir(mode=0o700)
         self.containers, self.volumes = [], []
         self.network = None
-        self.deadline = time.monotonic() + 80 * 60
+        self.deadline = time.monotonic() + 105 * 60
         self.cleanup_deadline = None
         self.candidate_sha = env["GITHUB_SHA"]
         self.password = secrets.token_urlsafe(36) + "Aa1!"
@@ -307,6 +320,11 @@ class Harness:
                 and set(filter(None, row["Privileges"].split(";"))) == reviewed["privileges"],
                 "unreviewed_current_core_role_delta",
             )
+        for name, additions in CURRENT_EXISTING_ROLE_ADDITIONS.items():
+            old, new = [[set(row["Privileges"].split(";")) for row in rows if row["Role name"] == name]
+                        for rows in (baseline_roles, candidate_roles)]
+            require(len(old) == len(new) == 1 and not old[0] & additions and new[0] == old[0] | additions,
+                    "unreviewed_existing_role_delta")
         with (candidate / HOSPITAL_COMPATIBILITY_FILE).open(encoding="utf-8-sig", newline="") as handle:
             self.hospital_compatibility = {row["Privilege name"] for row in csv.DictReader(handle)}
         require(len(self.hospital_compatibility) == 5 and
@@ -1565,6 +1583,9 @@ class Harness:
         self.assert_checksums(backend, self.candidate_role_md5)
         self.check_admission(db, self.candidate_privileges)
         state["role_privilege"].extend(CANONICAL_ROLE + "\t" + privilege for privilege in CURRENT_ADMISSION_ADDITIONS)
+        state["role_privilege"].extend(role + "\t" + privilege
+                                       for role, additions in CURRENT_EXISTING_ROLE_ADDITIONS.items()
+                                       for privilege in additions)
         state = self.expected_hospital_role_state(db, state, self.canonical_laboratory + self.current_core_roles)
         self.assert_state(db, state, "current_csv_changed_unapproved_rbac")
         require(self.history(db) == history, "current_csv_changed_migration_history")

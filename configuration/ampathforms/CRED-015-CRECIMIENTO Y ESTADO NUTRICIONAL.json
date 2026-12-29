@@ -103,7 +103,7 @@
                 "rendering": "number",
                 "concept": "5b877648-ae50-4d45-ad36-0196042baa1a",
                 "calculate": {
-                  "calculateExpression": "isEmpty(pesoKg) || isEmpty(tallaCm) ? undefined : (pesoKg / ((tallaCm / 100) * (tallaCm / 100)))"
+                  "calculateExpression": "isEmpty(pesoKg) || isEmpty(tallaCm) || tallaCm <= 0 ? undefined : (pesoKg / ((tallaCm / 100) * (tallaCm / 100)))"
                 },
                 "min": "5",
                 "max": "80",

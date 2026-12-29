@@ -79,6 +79,35 @@ granular porque autoriza la purga física, operación que Visit Notes no realiza
 El acceso directo a un workspace por UUID resuelve el formulario y valida el
 privilegio antes de montar React Form Entry o HTML Form Entry.
 
+## Control de Niño Sano
+
+El tipo de encuentro `Control de Niño Sano`
+(`a990eabc-3405-419f-bfb1-96ca2d8279b8`) declara
+`app:hoja.clinica.cred.cursoVida.editar` como `editPrivilege`. Es el privilegio
+que el frontend de CRED ya exige para registrar un control, así que la
+restricción vale también en el catálogo de formularios, en Visitas y en el
+servidor, y no solo en la pestaña CRED. No declara `viewPrivilege`: la lectura
+no cambia.
+
+Sus escritores ya usan ese privilegio. Los 41 formularios del tipo registran
+solo observaciones y no crean órdenes, por lo que Laboratorio y Farmacia no
+escriben en estos encuentros. El frontend los abre desde CRED y desde las
+pantallas genéricas de formularios y visitas, que respetan el privilegio del
+tipo. Entre los roles provisionados lo tienen `SIHSALUS Consulta Externa`,
+`Enfermera` por herencia y `SIHSALUS Soporte`; el perfil de pruebas `cred` del
+[contrato de perfiles](contracts/hospital-access-profiles.md) también lo declara.
+`Personal de Emergencia` y el perfil de pruebas `obstetricia` conservan el
+catálogo de formularios, pero dejan de registrar y editar los de este tipo.
+
+Los tipos del área neonatal (`Atención Inmediata del Recién Nacido`,
+`Evaluación Cefalo Caudal`, `Consejería Lactancia Materna`,
+`Alojamiento Conjunto` y `Registro de Antecedentes Perinatales`) siguen sin
+privilegio. El frontend los escribe con `app:hoja.clinica.cred.neonatal.editar`,
+que entre los roles provisionados solo tiene `SIHSALUS Soporte`, y dos de ellos
+(`Consejería Lactancia Materna` y `Registro de Antecedentes Perinatales`) se
+escriben además desde el control CRED, cuyo privilegio es otro. Asignarles un
+privilegio exige decidir antes qué rol atiende al recién nacido.
+
 ## Límite deliberado
 
 La metadata actual contiene tipos sin `viewPrivilege` o `editPrivilege`, incluido

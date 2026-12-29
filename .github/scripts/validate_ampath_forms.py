@@ -68,6 +68,7 @@ EXPRESSION_KEYS = {
     "disableWhenExpression",
     "failsWhenExpression",
     "hideWhenExpression",
+    "required",
     "warnsWhenExpression",
 }
 EXPRESSION_GLOBALS = {
@@ -408,6 +409,12 @@ def validate_form(path, bundle, encounter_types):
         if not isinstance(options, dict):
             continue
 
+        if node_type == "encounterRole" and options.get("isSearchable") is not False:
+            errors.append(
+                f"{path}: question {node_id!r} must set 'isSearchable' to false; "
+                "otherwise its list opens empty until the user types"
+            )
+
         rendering = options.get("rendering")
         if rendering is not None and (
             not isinstance(rendering, str) or rendering not in SUPPORTED_RENDERINGS
@@ -454,6 +461,7 @@ def validate_form(path, bundle, encounter_types):
 
         seen_answer_values = set()
         seen_answer_concepts = set()
+        seen_answer_labels = set()
         resolved_answers = []
         for answer in answers:
             if not isinstance(answer, dict):
@@ -461,14 +469,23 @@ def validate_form(path, bundle, encounter_types):
                     f"{path}: question {node_id!r} has invalid answer entry {answer!r}"
                 )
                 continue
+            answer_label = answer.get("label")
+            answer_kind = "literal answer" if "value" in answer else "coded answer"
+            if not isinstance(answer_label, str) or not answer_label.strip():
+                errors.append(f"{path}: question {node_id!r} has a {answer_kind} without a visible label")
+            else:
+                key = " ".join(answer_label.split()).casefold()
+                if key in seen_answer_labels:
+                    errors.append(f"{path}: question {node_id!r} repeats {answer_kind} label {answer_label!r}")
+                seen_answer_labels.add(key)
+
             # Native O3 dropdowns also support literal values for Text observations.
             # A value is not a concept UUID and must never be resolved through OCL.
             if "value" in answer:
                 value = answer["value"]
                 if (not question_concept or question_concept.get("datatype") != "Text"
                         or rendering != "select" or answer.get("concept") is not None
-                        or not isinstance(value, str) or not value.strip()
-                        or not isinstance(answer.get("label"), str) or not answer["label"].strip()):
+                        or not isinstance(value, str) or not value.strip()):
                     errors.append(f"{path}: question {node_id!r} has invalid literal Text select answer")
                 elif value in seen_answer_values:
                     errors.append(f"{path}: question {node_id!r} repeats literal answer {value!r}")
@@ -476,7 +493,6 @@ def validate_form(path, bundle, encounter_types):
                     seen_answer_values.add(value)
                 continue
             answer_external_id = answer.get("concept")
-            answer_label = answer.get("label")
             if not answer_external_id:
                 errors.append(
                     f"{path}: question {node_id!r} has answer without concept: "

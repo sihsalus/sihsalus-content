@@ -905,6 +905,7 @@ class HarnessContracts(unittest.TestCase):
             "Other\tKeep\tother",
             "SIHSALUS Indicadores\tReviewed role\tda21e37c-246e-4a1f-8ace-ca17b03ff4b5",
             "SIHSALUS Indicadores editar\tReviewed role\t9437d70d-2195-4b93-84ed-a4e6e17558a9",
+            "SIHSALUS Referencias\tReviewed role\t25fc9360-1002-4367-b6c4-61115e1c5bfb",
         })
         self.assertEqual(set(actual["role_privilege"]), {"Other\tKeep"} | {
             role + "\t" + privilege
@@ -914,6 +915,13 @@ class HarnessContracts(unittest.TestCase):
         self.assertEqual(actual["role_role"], [])
         self.assertEqual(actual["user_role"], [])
         self.assertEqual(before["role"], ["Other\tKeep\tother"])
+
+    def test_existing_role_additions_are_limited_to_the_reviewed_cred_and_referral_access(self):
+        self.assertEqual(guards.CURRENT_EXISTING_ROLE_ADDITIONS, {"SIHSALUS Consulta Externa": frozenset(
+            "app:hoja.clinica.cred." + area + suffix
+            for area in ("antecedentes", "cursoVida", "estimulacionTemprana",
+                         "inmunizaciones", "ninoSano", "nutricion")
+            for suffix in ("", ".editar")) | {"app:referencias", "app:referencias.editar"}})
 
     def test_emrapi_refresh_adds_only_declared_compatibility_and_then_is_stable(self):
         self.runtime.hospital_compatibility = {"app:home.editar"}
@@ -935,10 +943,13 @@ class HarnessContracts(unittest.TestCase):
         expected = self.runtime.expected_emrapi_refresh(before)
         self.assertEqual(expected["role_privilege"], ["Other\tKeep",
             "Privilege Level: Full\tapp:indicadores.editar",
-            "Privilege Level: High\tapp:indicadores.editar"])
+            "Privilege Level: Full\tapp:referencias.editar",
+            "Privilege Level: High\tapp:indicadores.editar",
+            "Privilege Level: High\tapp:referencias.editar"])
         self.assertEqual(expected["user_role"], before["user_role"])
         self.assertEqual(self.runtime.expected_emrapi_refresh(expected), expected)
-        self.assertEqual(harness.CURRENT_EMRAPI_ADDITIONS, frozenset({"app:indicadores.editar"}))
+        self.assertEqual(harness.CURRENT_EMRAPI_ADDITIONS,
+                         frozenset({"app:indicadores.editar", "app:referencias.editar"}))
 
     def test_state_comparison_distinguishes_missing_tables_and_ignores_row_order(self):
         self.runtime.state = Mock(return_value={"role": ["b", "a"]})

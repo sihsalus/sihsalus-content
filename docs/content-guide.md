@@ -264,7 +264,135 @@ por equivalencia con la biometría. El `pesoMadreKg` de `OBST-005` permanece com
 medida materna. `HOSP-011` no contiene un grupo de biometría de recién nacido.
 No se introducen filtros en lectores para ocultar observaciones mal atribuidas.
 
+## Fechas y respuestas incompatibles en Hospitalización y Obstetricia
+
+Los validadores `js_expression` del motor AMPATH muestran el error en el campo
+final. Se ejecutan cuando ambas fechas tienen valor. Admiten el mismo minuto
+si se capturan dos horas y el mismo día si una fecha carece de hora. Se usa
+la fecha del encuentro para poder registrar atenciones pasadas.
+
+| Captura | Formularios y versiones | Comprobación |
+| --- | --- | --- |
+| Ingreso y egreso | Epicrisis e Informe de Alta de puerperio (páginas 12 y 14) `1.2`, HOSP-007 y HOSP-010 `1.0.3`, HOSP-012 `1.0.1` | El egreso debe coincidir con el ingreso o ser posterior. |
+| Ingreso y alta | Formulario Epicrisis Médica `1.2` | Se compara por día porque el ingreso solo recoge la fecha. |
+| Reingreso y egreso | OBST-008 `1.0.1` | Se toma el reingreso del mismo formulario. |
+| Hoja terapéutica | HOSP-008 `1.0.1` | La suspensión debe coincidir con el inicio o ser posterior. |
+| Próxima cita | OBST-003 y OBST-009 `1.0.2`, OBST-010 `1.0.3` | Se admite desde el día de la atención, incluso en una captura retrospectiva. |
+
+En estos tres formularios, **Fecha y hora de atención** usa el mismo control
+obligatorio y el validador de fecha de OBST-002. El
+[EncounterValidator del Core de la distribución](https://github.com/openmrs/openmrs-core/blob/a7f6314dd430cbc393313dcfcdc6dd2edecea377/api/src/main/java/org/openmrs/validator/EncounterValidator.java#L79-L90)
+ya exige una fecha de atención y rechaza las posteriores al momento actual.
+El formulario permite corregir esos errores antes de enviar. La próxima cita
+sigue siendo opcional y admite fechas futuras.
+
+Los antecedentes familiares y personales de HOSP-002 `1.0.2` y OBST-010
+`1.0.3` ofrecen las mismas respuestas que OBST-001 `1.0.2`. Solo OBST-001
+exige una respuesta. «Ninguna» se selecciona por separado. En la consejería
+de OBST-003, «No se hizo» y «No aplica» son opciones exclusivas. Se pueden
+seleccionar varias actividades realizadas.
+
+Para las capturas nuevas se reutilizan respuestas activas del catálogo
+`sihsalus` vinculadas a las preguntas 9 y 29. Las versiones anteriores de
+HOSP-002 y OBST-010 tenían las siguientes diferencias.
+
+| Opción | Código anterior | Código para las nuevas capturas |
+| --- | --- | --- |
+| Ausencia de antecedentes familiares o personales | 3569, Ninguno | 521, Ninguna |
+| Diabetes | 309, Diabetes mellitus | 3300, Antecedente personal de diabetes |
+| Coca | 430, abuso de cocaína | 3301, Antecedente personal de coca |
+| Tabaco | 961, Consumidor de tabaco | 3302, Antecedente personal de tabaco |
+
+La etiqueta «Coca» de una captura anterior no permite inferir qué quiso
+registrar el profesional. No se reclasifican observaciones ni se equiparan
+los códigos en lectores o informes. Cualquier revisión de registros previos
+corresponde a los responsables clínicos y de terminología.
+
+El [loader de Initializer](https://github.com/sihsalus/openmrs-module-initializer/blob/806aec0a11fbb6b582629ecb2c89992e2e46107e/api/src/main/java/org/openmrs/module/initializer/api/loaders/AmpathFormsLoader.java#L106-L163)
+crea la nueva identidad por nombre y versión y retira la anterior. Los
+esquemas históricos y sus encuentros se conservan. Las reglas de captura se
+aplican en el motor de formularios y dejan intactas las observaciones previas.
+
+### Listas de respuestas
+
+El grupo sanguíneo (`sihsalus:865`) ofrece las ocho respuestas activas del
+catálogo OCL en Laboratorio de Puerperio `1.4`, Epicrisis de la página 16
+`1.7` y las dos fichas de plan de parto que lo solicitan (`OBST-004` `1.0.1`).
+El laboratorio ofrecía únicamente las dos opciones AB. Las cuatro listas
+mantienen los UUID de las respuestas previas y muestran nombres en español.
+
+El control `select` muestra las opciones al abrirlo. El transformador de
+`select-concept-answers` de la versión evaluada fuerza la búsqueda por texto.
+La prueba de contrato compara cada lista explícita con los destinos activos
+`Q-AND-A` de la pregunta y comprueba los nombres. El validador detecta
+opciones vacías o con la misma etiqueta aunque cambien espacios o mayúsculas.
+
+### Atención del parto y del neonato
+
+HOSP-007 `1.0.3` y OBST-005 `1.0.2` ofrecen todas las respuestas activas
+`Q-AND-A` de cuatro preguntas de la fuente `sihsalus`. Los cuatro campos
+siguen siendo opcionales y se abren sin una respuesta preseleccionada.
+
+| Pregunta | Código | Opciones incorporadas |
+| --- | --- | --- |
+| Inicio del trabajo de parto | 2091 | OBST-005 añade «Estimulado». |
+| Desgarros | 1349 | HOSP-007 añade «No hubo» y «No aplica». Se conserva el identificador histórico `desagarros` de OBST-005. |
+| Personal que atendió el parto | 4465 | HOSP-007 añade «Médico», «Técnico de Enfermería», «Empírica o partera» y «Familiar». OBST-005 añade «Asistente». |
+| Personal que atendió al neonato | 1370 | Se incorporan las mismas opciones que para el personal del parto. |
+
+Las listas de inicio y desgarros usan el mismo desplegable de selección
+única en ambos formularios. Cambiar entre grados de desgarro debe actualizar
+tanto la selección visible como el código del borrador. Las dos preguntas
+de personal permiten varias respuestas y mantienen conceptos y grupos
+distintos. La prueba de contrato compara las opciones
+con OCL y entre ambos formularios. El alcance se limita a estas preguntas.
+Por ejemplo, los formularios de alimentación infantil ofrecen listas
+diferentes según el grupo de edad.
+
+Para revisar con Obstetricia, Hospitalización y Terminología, usar un
+encuentro sintético por formulario. Marcar «Asistente» y «Médico» para el
+parto y solo «Familiar» para el neonato. Guardar y reabrir. Verificar los
+dos grupos por separado, retirar «Médico» y comprobar que el neonato
+conserva «Familiar». Probar cada opción nueva, dejar los campos vacíos y
+comparar con una captura de la versión anterior sin modificarla.
+
+### Revisión guiada con datos sintéticos
+
+Antes de integrar, los responsables de Hospitalización y Obstetricia deben
+confirmar los mensajes y el flujo de corrección en un entorno autorizado.
+
+1. Registrar un ingreso a las 23:59 y un egreso a las 00:00 del día siguiente.
+   Cambiar el ingreso a un minuto después del egreso e intentar guardar.
+   Corregirlo y comprobar que se conservan las demás respuestas.
+2. Intentar dejar la atención sin fecha y luego asignarle una hora futura.
+   Verificar que se requiera corregir ambos casos. Cargar una atención pasada
+   y ensayar una cita el día previo, el mismo día y el día posterior. Revisar
+   que solo la primera cita impida guardar.
+3. Combinar una opción exclusiva con otra respuesta en los dos órdenes.
+   Quitar la opción exclusiva y guardar dos respuestas compatibles. Reabrir
+   el encuentro y comprobar la lectura de un registro de la versión previa.
+4. Con el responsable de Laboratorio, abrir las cuatro listas de grupo
+   sanguíneo sin escribir. Comprobar las ocho opciones, guardar una respuesta
+   que antes faltaba en puerperio y reabrir un registro anterior del grupo AB.
+5. Con Obstetricia y Terminología, seleccionar diabetes, coca y tabaco y
+   comprobar los tres códigos guardados en un encuentro sintético nuevo.
+   Verificar que una historia de la versión anterior conserva sus códigos.
+
 ## Contrato clínico de CRED
+
+### Crecimiento y estado nutricional
+
+CRED-015 `1.1.1` deja el IMC sin calcular si falta el peso, falta la talla o
+la talla es cero o negativa durante la edición. Esto evita dividir entre cero
+antes de validar el rango del campo. Se conservan las unidades, la fórmula,
+la precisión y las reglas por edad de `1.1.0`. El helper `calcBMI` del motor
+redondea a un decimal, lo que cambiaría la precisión de este formulario.
+
+Para la revisión del responsable de CRED, usar un registro sintético donde
+el IMC esté visible. Con 25,6 kg y 125 cm el cálculo debe dar 16,384. Cambiar
+la talla a cero, borrar el campo y restaurar 125 cm. Comprobar que se retira
+el resultado anterior durante la corrección y se recupera el mismo valor al
+completar la talla. Confirmar en el flujo de guardado y reapertura.
 
 ### Correcciones de captura de enfermería y lactancia (#405–#408)
 

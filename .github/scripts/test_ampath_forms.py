@@ -90,6 +90,22 @@ class AmpathFormIdentityTest(unittest.TestCase):
             validator.expression_references("mode === 'enter' && isEmpty(missingDate) ? today() : myValue"),
         )
 
+    def test_conditional_expressions_reject_missing_local_questions(self):
+        for condition in (
+            {'disabled': {'disableWhenExpression': "missingResponse !== 'yes'"}},
+            {'required': "!isEmpty(missingResponse) && missingResponse === 'yes'"},
+            {'validators': [{'type': 'js_expression', 'warnsWhenExpression': "missingResponse === 'yes'"}]},
+        ):
+            with self.subTest(condition=condition):
+                self.write_form('conditional.json', pages=[{'sections': [{'questions': [{
+                    'id': 'duration', 'type': 'obs',
+                    'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
+                    **condition,
+                }]}]}])
+                status, output = self.run_validator()
+                self.assertEqual(1, status, output)
+                self.assertIn('missingResponse', output)
+
     def test_arrow_parameters_are_local_but_unknown_fields_still_fail(self):
         self.assertEqual(
             {'missingWeeks'},
@@ -106,16 +122,6 @@ class AmpathFormIdentityTest(unittest.TestCase):
         self.assertEqual(1, status, output)
         self.assertIn('warnsWhenExpression', output)
 
-    def test_disabled_expression_rejects_missing_local_question(self):
-        self.write_form('disabled.json', pages=[{'sections': [{'questions': [{
-            'id': 'duration', 'type': 'obs',
-            'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
-            'disabled': {'disableWhenExpression': "missingResponse !== 'yes'"},
-        }]}]}])
-        status, output = self.run_validator()
-        self.assertEqual(1, status, output)
-        self.assertIn('missingResponse', output)
-
     def test_accepts_literal_options_for_text_observations(self):
         self.write_form("select.json", pages=[{"sections": [{"questions": [{
             "id": "onset", "type": "obs", "questionOptions": {
@@ -125,6 +131,18 @@ class AmpathFormIdentityTest(unittest.TestCase):
         }]}]}])
         status, output = self.run_validator()
         self.assertEqual(0, status, output)
+
+    def test_role_list_must_be_visible_without_typing(self):
+        for searchable, expected in ((False, 0), (True, 1), (None, 1)):
+            with self.subTest(searchable=searchable):
+                options = {"rendering": "ui-select-extended"}
+                if searchable is not None:
+                    options["isSearchable"] = searchable
+                self.write_form("role.json", pages=[{"sections": [{"questions": [{
+                    "id": "role", "type": "encounterRole", "questionOptions": options,
+                }]}]}])
+                status, output = self.run_validator()
+                self.assertEqual(expected, status, output)
 
     def test_accepts_native_markdown_control_without_an_observation_concept(self):
         self.write_form("hint.json", pages=[{"sections": [{"questions": [{
@@ -150,6 +168,7 @@ class AmpathFormIdentityTest(unittest.TestCase):
 
     def test_rejects_ambiguous_or_invalid_literal_options(self):
         for answers in (
+            [{"value": "Uno", "label": "Misma opción"}, {"value": "Dos", "label": " MISMA   opción "}],
             [{"value": "Gradual", "concept": "synthetic-concept", "label": "Inicio gradual"}],
             [{"value": "", "label": "Vacío"}],
             [{"value": {"unexpected": True}, "label": "Objeto"}],
@@ -249,6 +268,96 @@ class ShippedClinicalMetadataContractTest(unittest.TestCase):
         self.assertEqual("1.1.0", form["version"])
         self.assertNotEqual(validator.ampath_persisted_form_uuid(form["name"], "1.0.1"),
                             validator.ampath_persisted_form_uuid(form["name"], form["version"]))
+
+    def test_encounter_timestamps_follow_the_core_save_contract(self):
+        directory = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        for path in directory.glob("*.json"):
+            form = json.loads(path.read_text())
+            if form.get("retired"):
+                continue
+            for field in validator.walk(form):
+                if field.get("type") != "encounterDatetime":
+                    continue
+                with self.subTest(form=path.name, field=field["id"]):
+                    self.assertIn(field.get("required"), (True, "true"))
+                    self.assertTrue(any(
+                        rule["type"] == "date" and rule.get("allowFutureDates", False) in (False, "false")
+                        for rule in field.get("validators", [])
+                    ), "EncounterValidator rejects future encounters")
+
+    def test_blood_group_selectors_offer_every_active_answer_in_spanish(self):
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+        question = "3f6056ed-17e9-4b3b-98a7-18dc431a7e99"
+        allowed = bundle["q_and_a_targets"][("sihsalus", "865")]
+        self.assertEqual(8, len(allowed))
+        directory = Path(__file__).resolve().parents[2] / "configuration/ampathforms"
+        for filename in (
+            "(Página 16) Epicrisis.json",
+            "(Página 4 y 5) Puerperio - Laboratorio.json",
+            "OBST-004-FICHA PLAN DE PARTO-PRIMERA CONSULTA.json",
+            "OBST-004-FICHA PLAN DE PARTO.json",
+        ):
+            with self.subTest(form=filename):
+                form = json.loads((directory / filename).read_text())
+                options, = (node for node in validator.walk(form) if node.get("concept") == question)
+                self.assertEqual("select", options["rendering"])
+                choices = {}
+                for answer in options["answers"]:
+                    concept, = bundle["active_by_external_id"][answer["concept"]]
+                    group, sign = concept["display_name"].split()
+                    choices[(concept["source"], concept["code"])] = (answer["label"], f"{group.upper()} {sign.lower()}")
+                self.assertEqual(allowed, choices.keys())
+                for actual, expected in choices.values():
+                    self.assertEqual(expected, actual)
+
+    def test_delivery_forms_offer_complete_matching_answer_lists(self):
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+
+        def concept_key(external_id):
+            concept, = bundle["active_by_external_id"][external_id]
+            return concept["source"], concept["code"]
+
+        menus = {}
+        for filename, tear_id in (
+            ("HOSP-007-RESUMEN DE PARTO-POSTPARTO.json", "desgarro"),
+            ("OBST-005-PARTO O ABORTO.json", "desagarros"),
+        ):
+            form = json.loads((validator.FORM_DIR / filename).read_text())
+            fields = {node["id"]: node for node in validator.walk(form) if "id" in node}
+            for field_id, code in (
+                ("inicio", "2091"), (tear_id, "1349"),
+                ("partoAtendidoPor", "4465"), ("neonatoAtendidoPor", "1370"),
+            ):
+                with self.subTest(form=filename, field=field_id):
+                    field = fields[field_id]
+                    options = field["questionOptions"]
+                    key = ("sihsalus", code)
+                    self.assertEqual(key, concept_key(options["concept"]))
+                    self.assertIn(field.get("required"), (None, False, "false"))
+                    self.assertIsNone(field.get("defaultValue"))
+                    rendering = "checkbox" if code in ("4465", "1370") else "select"
+                    self.assertEqual(rendering, options["rendering"])
+                    answers = options["answers"]
+                    actual = [concept_key(answer["concept"]) for answer in answers]
+                    self.assertCountEqual(bundle["q_and_a_targets"][key], actual)
+                    if code in menus:
+                        self.assertEqual(menus[code], answers)
+                    menus[code] = answers
+        self.assertEqual(menus["4465"], menus["1370"])
+
+    def test_personal_history_records_the_specific_history_concepts(self):
+        form = json.loads((validator.FORM_DIR / "OBST-001-ANTECEDENTES.json").read_text())
+        field, = (node for node in validator.walk(form) if node.get("id") == "antecedentesPersonales")
+        bundle, errors = validator.load_ocl_bundle()
+        self.assertEqual([], errors)
+        choices = {a["label"]: a["concept"] for a in field["questionOptions"]["answers"]}
+        for label, code in (("Diabetes", "3300"), ("Coca", "3301"), ("Tabaco", "3302")):
+            with self.subTest(answer=label):
+                concept, = bundle["active_by_external_id"][choices[label]]
+                self.assertEqual(("sihsalus", code), (concept["source"], concept["code"]))
+                self.assertIn(("sihsalus", code), bundle["q_and_a_targets"][("sihsalus", "29")])
 
     def test_cred_referral_writes_canonical_priority_answers(self):
         root = Path(__file__).resolve().parents[2]
