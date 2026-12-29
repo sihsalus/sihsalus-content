@@ -342,9 +342,9 @@ class HarnessContracts(unittest.TestCase):
         self.runtime.request = Mock(side_effect=answers)
         with patch.object(harness, "emit") as emit:
             additions = self.runtime.check_dispositions("owned", "db", "upgrade")
-        emit.assert_called_once_with("dispositions", "PASSED", phase="upgrade", concepts=9, dispositions=6)
+        emit.assert_called_once_with("dispositions", "PASSED", phase="upgrade", concepts=9, dispositions=8)
         self.assertEqual({key: len(value) for key, value in additions.items()},
-                         {"concepts": 9, "sets": 3, "answers": 7, "mappings": 6, "terms": 6})
+                         {"concepts": 9, "sets": 3, "answers": 9, "mappings": 6, "terms": 6})
         for key, (_table, columns) in harness.TERMINOLOGY_TABLES.items():
             for row in additions.get(key, ()):
                 self.assertEqual(len(row.split("\t")), len(columns.split(",")))

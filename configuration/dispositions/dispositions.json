@@ -40,7 +40,7 @@
   },
   {
     "uuid": "799820e5-834a-4269-9724-4e061e288ece",
-    "name": "Referir a otro establecimiento",
+    "name": "Referencia a otro establecimiento",
     "conceptCode": "4e9fc2d4-ea88-4a2a-a977-884c7a33e053",
     "type": "DISCHARGE",
     "additionalObs": [
@@ -51,9 +51,21 @@
     ]
   },
   {
+    "uuid": "ea5acb8c-dd30-483c-bb95-bdabc8267f37",
+    "name": "Retiro voluntario",
+    "conceptCode": "19885ea5-f0ae-4568-82e8-2c40f595fd87",
+    "type": "DISCHARGE"
+  },
+  {
     "uuid": "c94adab7-5534-45e1-b6d5-e1dd3a8dbc23",
-    "name": "Fallecido",
+    "name": "Fallecimiento",
     "conceptCode": "1b3c9822-74ee-4ce5-a3b3-bac03ca44df5",
+    "type": "DISCHARGE"
+  },
+  {
+    "uuid": "f1509654-de2a-49fa-b358-12d022213e6a",
+    "name": "Fuga",
+    "conceptCode": "048fa4b5-e5a0-48ee-bd30-09e7541d35e3",
     "type": "DISCHARGE"
   },
   {

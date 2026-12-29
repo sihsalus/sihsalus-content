@@ -219,8 +219,9 @@ Su definición está en
 [inpatient_disposition_concepts.csv](../configuration/concepts/inpatient_disposition_concepts.csv),
 mediante Initializer nativo. Se revisaron los exports OCL del paquete: ningún
 concepto activo tiene esos códigos ni guarda como texto la sala solicitada o la
-de destino, que es el formato que usa el módulo. Alta hospitalaria (`sihsalus:637`), Paciente referido
-(`sihsalus:684`) y Fallecido (`sihsalus:314`) se reutilizan como respuestas. Una
+de destino, que es el formato que usa el módulo. Alta hospitalaria (`sihsalus:637`),
+Paciente referido (`sihsalus:684`), A su solicitud (`sihsalus:1914`), Fallecido
+(`sihsalus:314`) y Fugada (`sihsalus:1911`) se reutilizan como respuestas. Una
 futura incorporación a OCL debe preservar los UUID y retirar el CSV en el mismo
 cambio.
 
@@ -232,10 +233,17 @@ así que dos destinos no pueden compartirlo.
 | --- | --- | --- |
 | Hospitalizar | Ingreso | Sala solicitada |
 | Trasladar a otra sala | Traslado dentro del establecimiento | Sala de destino |
-| Alta hospitalaria | Alta | |
-| Referir a otro establecimiento | Alta | Establecimiento destino de la referencia |
-| Fallecido | Alta | |
+| Alta hospitalaria | Egreso | |
+| Referencia a otro establecimiento | Egreso | Establecimiento destino de la referencia |
+| Retiro voluntario | Egreso | |
+| Fallecimiento | Egreso | |
+| Fuga | Egreso | |
 | Permanecer en observación | Ninguna | |
+
+Los cinco egresos son los que define la NTS N.° 139-MINSA/2018/DGAIN, y
+Hospitalización los ofrece como motivo al registrar la salida. Retiro voluntario
+usa A su solicitud, la respuesta que ya tienen las epicrisis: la norma lo describe
+como un alta que solicita el paciente o su representante.
 
 Permanecer en observación no solicita una cama de hospitalización: la sala de
 observación pertenece a Emergencia. No se declaran acciones automáticas: EMRAPI
@@ -264,9 +272,9 @@ Initializer reemplazaría los nombres y los mappings que publica OCL.
 
 Para revisar con Hospitalización y Terminología, usar pacientes sintéticos con
 una visita abierta. Ingresar a uno en una cama, abrir su tarjeta y escribir una
-nota. Solicitar su traslado a otra sala, aceptarlo desde la sala de destino y
-darle de alta. Cancelar una segunda solicitud y comprobar que deja de figurar
-como pendiente.
+nota. Solicitar su traslado a otra sala, recibirlo en la sala de destino y
+registrar su egreso con cada motivo. Anular una segunda solicitud y comprobar que
+deja de figurar como pendiente.
 
 ## Antecedentes obstétricos
 
