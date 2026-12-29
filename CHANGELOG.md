@@ -8,6 +8,18 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Formularios y permiso de CRED (candidata 1.26.0)
+
+- `Control de Niño Sano` exige `app:hoja.clinica.cred.cursoVida.editar` para
+  registrar, editar o anular. Lo tienen `SIHSALUS Consulta Externa`, `Enfermera`
+  y `SIHSALUS Soporte`; `Personal de Emergencia` deja de registrar este tipo. La
+  lectura no cambia y los tipos neonatales siguen sin privilegio (#294).
+- Los selectores de grupo sanguíneo ofrecen las ocho respuestas. Ingreso, egreso
+  y tratamiento rechazan fechas invertidas. HOSP-002 y OBST-010 guardan coca,
+  diabetes y tabaco como antecedentes personales en las capturas nuevas (#291).
+- HOSP-007 y OBST-005 ofrecen las mismas respuestas para inicio del trabajo de
+  parto, desgarros y personal que atendió el parto y al neonato (#292).
+
 ### CRED y signos vitales (candidata 1.25.44)
 
 - `SIHSALUS Consulta Externa`, y `Enfermera` que lo hereda, pueden ver y
