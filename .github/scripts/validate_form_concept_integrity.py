@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integridad terminológica entre los formularios AMPATH y los exports OCL.
+"""Integridad terminológica de los formularios AMPATH y los destinos del paciente.
 
 Comprueba que cada formulario use los conceptos de forma inequívoca y con el
 datatype correcto. Dos categorías de comprobación:
@@ -11,10 +11,15 @@ datatype correcto. Dos categorías de comprobación:
     inventariadas se listan como deuda pendiente. El baseline solo debe
     encoger: si una entrada deja de reproducirse, el validador exige quitarla.
 
+También comprueba el contrato de Hospitalización con EMRAPI: los conceptos que el
+módulo busca por código y `dispositions.json`. Si algo falta, el servidor no
+devuelve las solicitudes de cama ni los pacientes ingresados de ninguna sala.
+
 Regenerar el baseline tras corregir deuda:
     python3 .github/scripts/validate_form_concept_integrity.py --update-baseline
 """
 import argparse
+import csv
 import json
 import re
 import sys
@@ -25,6 +30,33 @@ from pathlib import Path
 OCL_DIR = Path("configuration/ocl")
 FORM_DIR = Path("configuration/ampathforms")
 BASELINE_PATH = Path(".github/scripts/form_concept_integrity_baseline.json")
+CONCEPTS_DIR = Path("configuration/concepts")
+DISPOSITIONS_PATH = Path("configuration/dispositions/dispositions.json")
+
+# Conceptos que EMRAPI busca por código en su propia fuente, con el datatype que usa.
+EMRAPI_MAPPING_HEADER = "Mappings|SAME-AS|org.openmrs.module.emrapi"
+EMRAPI_DATATYPES = {
+    "Disposition Concept Set": "N/A",
+    "Disposition": "Coded",
+    "Admission Location": "Text",
+    "Internal Transfer Location": "Text",
+    "Admission Decision": "Coded",
+    "Deny Admission": "N/A",
+}
+# Propiedades y valores de las clases Disposition y DispositionObs de EMRAPI 3.5.1.
+# Con cualquier otro el servidor rechaza el archivo completo.
+DISPOSITION_FIELDS = {
+    "actions", "additionalObs", "careSettingTypes", "conceptCode", "encounterTypes",
+    "excludedEncounterTypes", "keepsVisitOpen", "name", "type", "uuid",
+}
+DISPOSITION_OBS_FIELDS = {"conceptCode", "label", "params"}
+CARE_SETTINGS = {"INPATIENT", "OUTPATIENT"}
+# Cada tipo de solicitud guarda la sala en su propio concepto.
+WARD_CONCEPT_BY_TYPE = {
+    "ADMIT": "Admission Location",
+    "TRANSFER": "Internal Transfer Location",
+    "DISCHARGE": None,
+}
 
 # El label promete un código pero el concepto guarda texto libre.
 CODE_PROMISING = re.compile(r"\bcie[\s\-]?10\b|\bcpms\b|\bc[oó]digo\b", re.IGNORECASE)
@@ -77,9 +109,80 @@ def normalize_label(label):
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
-def collect(errors):
+def split_list(value):
+    return {item.strip() for item in (value or "").split(";") if item.strip()}
+
+
+def load_emrapi_concepts(errors):
+    """Filas de los CSV de conceptos indexadas por el código que EMRAPI busca."""
+    rows = defaultdict(list)
+    for csv_path in sorted(CONCEPTS_DIR.glob("*.csv")):
+        with csv_path.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                for code in split_list(row.get(EMRAPI_MAPPING_HEADER)):
+                    rows[code].append(row)
+
+    for code, datatype in EMRAPI_DATATYPES.items():
+        found = [row["Data type"] for row in rows[code]]
+        if found != [datatype]:
+            errors.append(f"EMRAPI needs one {datatype} concept mapped as '{code}', found {found}")
+    return {code: matches[0] for code, matches in rows.items() if matches}
+
+
+def check_dispositions(index, errors):
+    """Comprueba que EMRAPI pueda leer los destinos y resolver sus conceptos."""
+    concept_errors = []
+    concepts = load_emrapi_concepts(concept_errors)
+    if concept_errors:
+        errors.extend(concept_errors)
+        return
+
+    members = split_list(concepts["Disposition Concept Set"]["Members"])
+    for code in ("Disposition", "Admission Location", "Internal Transfer Location"):
+        if concepts[code]["Uuid"] not in members:
+            errors.append(f"the concept mapped as '{code}' must be a member of 'Disposition Concept Set'")
+    if concepts["Deny Admission"]["Uuid"] not in split_list(concepts["Admission Decision"]["Answers"]):
+        errors.append("the concept mapped as 'Deny Admission' must answer 'Admission Decision'")
+
+    answers = split_list(concepts["Disposition"]["Answers"])
+    names_by_concept = defaultdict(list)
+    types = set()
+    for disposition in json.loads(DISPOSITIONS_PATH.read_text(encoding="utf-8")):
+        name = f"{DISPOSITIONS_PATH.name}: {disposition.get('name')}"
+        additional = disposition.get("additionalObs") or []
+        unknown = set(disposition) - DISPOSITION_FIELDS
+        for observation in additional:
+            unknown |= set(observation) - DISPOSITION_OBS_FIELDS
+        if unknown:
+            errors.append(f"{name}: EMRAPI does not know {sorted(unknown)} and rejects the whole file")
+        if not set(disposition.get("careSettingTypes") or []) <= CARE_SETTINGS:
+            errors.append(f"{name}: careSettingTypes only accepts {sorted(CARE_SETTINGS)}")
+
+        concept = disposition.get("conceptCode")
+        names_by_concept[concept].append(disposition.get("name"))
+        if concept not in answers:
+            errors.append(f"{name}: concept {concept} is not an answer of the disposition question")
+        recorded = {observation.get("conceptCode") for observation in additional}
+        for missing in sorted(({concept} | recorded) - set(index), key=str):
+            errors.append(f"{name}: concept {missing} is not defined in this package")
+
+        kind = disposition.get("type")
+        types.add(kind)
+        if kind is not None and kind not in WARD_CONCEPT_BY_TYPE:
+            errors.append(f"{name}: EMRAPI does not know the type {kind}")
+        ward = WARD_CONCEPT_BY_TYPE.get(kind)
+        if ward and concepts[ward]["Uuid"] not in recorded:
+            errors.append(f"{name}: a {kind} request must record its ward in '{ward}'")
+
+    for concept, names in names_by_concept.items():
+        if len(names) > 1:
+            errors.append(f"EMRAPI cannot tell apart {names}: they share the concept {concept}")
+    for kind in sorted(set(WARD_CONCEPT_BY_TYPE) - types):
+        errors.append(f"{DISPOSITIONS_PATH.name}: no disposition of type {kind}")
+
+
+def collect(errors, index):
     """Devuelve (bloqueantes, deuda) como dict clave -> mensaje."""
-    index = load_concept_index(errors)
     blocking = {}
     debt = {}
 
@@ -185,7 +288,9 @@ def main():
     args = parser.parse_args()
 
     errors = []
-    blocking, debt = collect(errors)
+    index = load_concept_index(errors)
+    blocking, debt = collect(errors, index)
+    check_dispositions(index, errors)
 
     if args.update_baseline:
         BASELINE_PATH.write_text(json.dumps(sorted(debt), indent=2, ensure_ascii=False) + "\n")
