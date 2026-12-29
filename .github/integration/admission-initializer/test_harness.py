@@ -76,6 +76,9 @@ def dispositions_result(configuration):
         for step in path[:-1]:
             target = target.setdefault(step, {})
         target[path[-1]] = {"uuid": codes[code], "display": "synthetic-private-display"}
+    with (configuration / harness.METADATA_MAPPINGS_FILE).open(encoding="utf-8", newline="") as source:
+        answer["admissionEncounterType"] = next({"uuid": row["Metadata Uuid"]} for row in csv.DictReader(source)
+                                                if row["Mapping code"] == "emr.admissionEncounterType")
     return rows, [(200, answer), (200, {"results": []})]
 
 
@@ -370,6 +373,8 @@ class HarnessContracts(unittest.TestCase):
                 ([(200, {**configuration, "dispositions": renamed}), answers[1]], "emrapi_cannot_read_dispositions"),
                 ([(200, {**configuration, "dispositionDescriptor": None}), answers[1]], "emrapi_concept_not_found"),
                 ([(200, {**configuration, "denyAdmissionConcept": None}), answers[1]], "emrapi_concept_not_found"),
+                ([(200, {**configuration, "admissionEncounterType": {"uuid": "8993b43c-7878-4e80-9257-1da45e84a904"}}),
+                  answers[1]], "emrapi_admission_encounter_type_not_updated"),
                 ([answers[0], (200, None)], "emrapi_inpatient_requests_unavailable"),
                 ([answers[0], (500, {"results": []})], "emrapi_inpatient_requests_unavailable")):
             self.runtime.query = Mock(side_effect=list(rows.values()))

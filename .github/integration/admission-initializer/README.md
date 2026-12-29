@@ -134,7 +134,9 @@ checks. No other graph change is accepted. See the
 After each load, EMRAPI must return the dispositions of
 `configuration/dispositions/dispositions.json` and the concepts that it finds by
 code, and answer the list of admission and transfer requests. It answers null, not
-an error, when it cannot read the file, so the content is compared.
+an error, when it cannot read the file, so the content is compared. It must also
+admit patients with the encounter type that the candidate maps, which the published
+baselines still shared with the clinical forms of the ward.
 
 Birth length changes only `allow_decimal:false` to `true`, preserving its Numeric
 UUID, internal identity and `cm` unit. Upgrade first creates a historical 30 cm

@@ -93,6 +93,7 @@ ETHNICITY_VERSION = "2026-10-21-01"
 ETHNICITY_TABLES = ("mappings", "terms", "sources")
 DISPOSITION_CONCEPTS_FILE = "concepts/inpatient_disposition_concepts.csv"
 DISPOSITIONS_FILE = "dispositions/dispositions.json"
+METADATA_MAPPINGS_FILE = "metadatatermmappings/metadatatermmappings-core-sihsalus.csv"
 DISPOSITION_TABLES = ("concepts", "sets", "answers", "mappings", "terms")
 # Where EMRAPI answers with the concept that it found by each code.
 EMRAPI_CONCEPTS = {
@@ -692,7 +693,8 @@ class Harness:
 
         # EMRAPI answers null, instead of an error, for whatever it cannot read.
         code, configuration = self.request(backend, "GET", "/emrapi/configuration?v=custom:"
-            "(dispositions:ref,dispositionDescriptor:ref,admissionDecisionConcept:ref,denyAdmissionConcept:ref)")
+            "(dispositions:ref,dispositionDescriptor:ref,admissionDecisionConcept:ref,denyAdmissionConcept:ref,"
+            "admissionEncounterType:ref)")
         require(code == 200 and isinstance(configuration, dict), "emrapi_configuration_unavailable")
         fields = ("uuid", "name", "conceptCode", "type", "careSettingTypes", "keepsVisitOpen")
         published = json.loads((self.candidate_config / DISPOSITIONS_FILE).read_text(encoding="utf-8"))
@@ -703,6 +705,11 @@ class Harness:
             for step in path:
                 found = (found or {}).get(step)
             require((found or {}).get("uuid") == codes[name], "emrapi_concept_not_found")
+        # An existing database must also stop taking the clinical forms of the ward as admissions.
+        with (self.candidate_config / METADATA_MAPPINGS_FILE).open(encoding="utf-8", newline="") as source:
+            mapped = {row["Mapping code"]: row["Metadata Uuid"] for row in csv.DictReader(source)}
+        require((configuration.get("admissionEncounterType") or {}).get("uuid") == mapped["emr.admissionEncounterType"],
+                "emrapi_admission_encounter_type_not_updated")
         code, requests = self.request(backend, "GET", "/emrapi/inpatient/request?dispositionType=ADMIT,TRANSFER")
         require(code == 200 and isinstance(requests, dict) and requests.get("results") == [],
                 "emrapi_inpatient_requests_unavailable")

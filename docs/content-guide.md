@@ -245,6 +245,18 @@ existen en el módulo.
 `validate_form_concept_integrity.py` comprueba los códigos, los datatypes, las
 respuestas y que el servidor pueda leer el archivo.
 
+El ingreso, el traslado y el alta tienen cada uno su propio tipo de encuentro,
+que [metadatatermmappings](../configuration/metadatatermmappings/metadatatermmappings-core-sihsalus.csv)
+indica a EMRAPI. Ningún formulario puede usarlos: el servidor decide dónde está el
+paciente por el último de esos encuentros. Por eso el ingreso usa Ingreso a
+hospitalización, y los formularios de la sala conservan Hospitalización, que leen
+el partograma y los resúmenes. Antes compartían el tipo: guardar una evolución
+ingresaba otra vez al paciente en el lugar de la visita. `validate_ampath_forms.py`
+comprueba que no se vuelvan a mezclar.
+
+Quien ya estaba ingresado al instalar esta versión debe ingresarse de nuevo en su
+sala. Sus registros y su cama no cambian.
+
 Queda pendiente en OCL el código `Consult Free Text Comments` para Texto de la
 nota de encuentro (`sihsalus:3183`). Mientras tanto, el frontend coordinado usa
 ese mismo concepto para las notas de Hospitalización. No se añade por CSV:
