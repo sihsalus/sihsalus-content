@@ -199,6 +199,83 @@ registros guardados llevan a la madre en `personA` y al hijo en `personB`. La
 configuración frontend `motherChildRelationshipTypeUuid` también debe coincidir
 para que el flujo de parto y la sala materna compartan el mismo vínculo.
 
+## Destino del paciente y salas de hospitalización
+
+La pantalla Hospitalización pide a EMRAPI las solicitudes de cama y los pacientes
+ingresados. El [módulo de la distribución](https://github.com/sihsalus/openmrs-module-emrapi/blob/70e8d697741b7f70333adb9a0615c4d8e9be9273/README.md#inpatient-care-adt-and-dispositions)
+busca sus conceptos por código en la fuente `org.openmrs.module.emrapi`. Sin ellos
+falla la consulta completa, también para los pacientes que ya tienen cama.
+
+| Código que busca EMRAPI | Concepto |
+| --- | --- |
+| `Disposition Concept Set` | Destino del paciente (grupo) |
+| `Disposition` | Destino del paciente |
+| `Admission Location` | Sala de hospitalización solicitada |
+| `Internal Transfer Location` | Sala de destino del traslado |
+| `Admission Decision` | Decisión sobre la solicitud de hospitalización |
+| `Deny Admission` | Solicitud de hospitalización cancelada |
+
+Su definición está en
+[inpatient_disposition_concepts.csv](../configuration/concepts/inpatient_disposition_concepts.csv),
+mediante Initializer nativo. Se revisaron los exports OCL del paquete: ningún
+concepto activo tiene esos códigos ni guarda como texto la sala solicitada o la
+de destino, que es el formato que usa el módulo. Alta hospitalaria (`sihsalus:637`),
+Paciente referido (`sihsalus:684`), A su solicitud (`sihsalus:1914`), Fallecido
+(`sihsalus:314`) y Fugada (`sihsalus:1911`) se reutilizan como respuestas. Una
+futura incorporación a OCL debe preservar los UUID y retirar el CSV en el mismo
+cambio.
+
+[dispositions.json](../configuration/dispositions/dispositions.json) dice qué
+solicitud genera cada destino. El servidor reconoce un destino por su concepto,
+así que dos destinos no pueden compartirlo.
+
+| Destino | Solicitud | Datos que guarda |
+| --- | --- | --- |
+| Hospitalizar | Ingreso | Sala solicitada |
+| Trasladar a otra sala | Traslado dentro del establecimiento | Sala de destino |
+| Alta hospitalaria | Egreso | |
+| Referencia a otro establecimiento | Egreso | Establecimiento destino de la referencia |
+| Retiro voluntario | Egreso | |
+| Fallecimiento | Egreso | |
+| Fuga | Egreso | |
+| Permanecer en observación | Ninguna | |
+
+Los cinco egresos son los que define la NTS N.° 139-MINSA/2018/DGAIN, y
+Hospitalización los ofrece como motivo al registrar la salida. Retiro voluntario
+usa A su solicitud, la respuesta que ya tienen las epicrisis: la norma lo describe
+como un alta que solicita el paciente o su representante.
+
+Permanecer en observación no solicita una cama de hospitalización: la sala de
+observación pertenece a Emergencia. No se declaran acciones automáticas: EMRAPI
+no las ejecuta al guardar un encuentro, y las que figuraban en este archivo no
+existen en el módulo.
+
+`validate_form_concept_integrity.py` comprueba los códigos, los datatypes, las
+respuestas y que el servidor pueda leer el archivo.
+
+El ingreso, el traslado y el alta tienen cada uno su propio tipo de encuentro,
+que [metadatatermmappings](../configuration/metadatatermmappings/metadatatermmappings-core-sihsalus.csv)
+indica a EMRAPI. Ningún formulario puede usarlos: el servidor decide dónde está el
+paciente por el último de esos encuentros. Por eso el ingreso usa Ingreso a
+hospitalización, y los formularios de la sala conservan Hospitalización, que leen
+el partograma y los resúmenes. Antes compartían el tipo: guardar una evolución
+ingresaba otra vez al paciente en el lugar de la visita. `validate_ampath_forms.py`
+comprueba que no se vuelvan a mezclar.
+
+Quien ya estaba ingresado al instalar esta versión debe ingresarse de nuevo en su
+sala. Sus registros y su cama no cambian.
+
+Queda pendiente en OCL el código `Consult Free Text Comments` para Texto de la
+nota de encuentro (`sihsalus:3183`). Mientras tanto, el frontend coordinado usa
+ese mismo concepto para las notas de Hospitalización. No se añade por CSV:
+Initializer reemplazaría los nombres y los mappings que publica OCL.
+
+Para revisar con Hospitalización y Terminología, usar pacientes sintéticos con
+una visita abierta. Ingresar a uno en una cama, abrir su tarjeta y escribir una
+nota. Solicitar su traslado a otra sala, recibirlo en la sala de destino y
+registrar su egreso con cada motivo. Anular una segunda solicitud y comprobar que
+deja de figurar como pendiente.
+
 ## Antecedentes obstétricos
 
 `OBST-001-ANTECEDENTES` `1.0.1` permite declarar explícitamente **Ninguna** en

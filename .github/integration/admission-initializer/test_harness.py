@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pure harness contracts. No Docker, network, backend, or existing credentials."""
 
+import csv
 import io
 import hashlib
 import json
@@ -45,6 +46,40 @@ def ocl_refresh_result():
 
 def vitamin_a_result():
     return "520\t" + harness.VITAMIN_A_DOSE_UUID + "\t1\t7\t0\t0\tNumeric\tQuestion\tUI\t0.0\t0"
+
+
+def dispositions_result(configuration):
+    """What a server that loaded the reviewed files stores and answers. Internal identifiers are synthetic."""
+    with (configuration / harness.DISPOSITION_CONCEPTS_FILE).open(encoding="utf-8", newline="") as source:
+        concepts = list(csv.DictReader(source))
+    rows = {key: [] for key in harness.DISPOSITION_TABLES}
+
+    def add(table, fields, owner, value):
+        identifier = str(900 + len(rows[table]))
+        rows[table].append("\t".join([identifier, f"synthetic-{table}-{identifier}", *fields, owner, value]))
+
+    codes = {}
+    for concept in concepts:
+        owner = concept["Uuid"]
+        add("concepts", ["4", "11", "0", "0"], owner, concept["Data class"] + "/" + concept["Data type"] + "/0")
+        for column, table, width in (("Members", "sets", 3), ("Answers", "answers", 4)):
+            for value in filter(None, concept[column].split(";")):
+                add(table, ["1"] * width, owner, value)
+        code = concept["Mappings|SAME-AS|org.openmrs.module.emrapi"]
+        if code:
+            codes[code] = owner
+            add("mappings", ["1", "1", "1"], owner, "SAME-AS/" + code)
+            add("terms", ["1", code, "0"], owner, code)
+    answer = {"dispositions": json.loads((configuration / harness.DISPOSITIONS_FILE).read_text(encoding="utf-8"))}
+    for code, path in harness.EMRAPI_CONCEPTS.items():
+        target = answer
+        for step in path[:-1]:
+            target = target.setdefault(step, {})
+        target[path[-1]] = {"uuid": codes[code], "display": "synthetic-private-display"}
+    with (configuration / harness.METADATA_MAPPINGS_FILE).open(encoding="utf-8", newline="") as source:
+        answer["admissionEncounterType"] = next({"uuid": row["Metadata Uuid"]} for row in csv.DictReader(source)
+                                                if row["Mapping code"] == "emr.admissionEncounterType")
+    return rows, [(200, answer), (200, {"results": []})]
 
 
 def procedure_anatomy_result():
@@ -300,16 +335,63 @@ class HarnessContracts(unittest.TestCase):
             with self.subTest(kind=kind), patch.object(harness, "emit"), self.assertRaises(HarnessFailure):
                 self.runtime.check_etnias("owned", "db", "upgrade")
 
-    def test_etnias_additions_cannot_replace_old_ids_uuids_or_answer_rows(self):
+    def test_dispositions_are_stored_as_declared_and_emrapi_can_read_them(self):
+        self.runtime.candidate_config = harness.ROOT / "configuration"
+        rows, answers = dispositions_result(self.runtime.candidate_config)
+        self.runtime.query = Mock(side_effect=list(rows.values()))
+        self.runtime.request = Mock(side_effect=answers)
+        with patch.object(harness, "emit") as emit:
+            additions = self.runtime.check_dispositions("owned", "db", "upgrade")
+        emit.assert_called_once_with("dispositions", "PASSED", phase="upgrade", concepts=9, dispositions=8)
+        self.assertEqual({key: len(value) for key, value in additions.items()},
+                         {"concepts": 9, "sets": 3, "answers": 9, "mappings": 6, "terms": 6})
+        for key, (_table, columns) in harness.TERMINOLOGY_TABLES.items():
+            for row in additions.get(key, ()):
+                self.assertEqual(len(row.split("\t")), len(columns.split(",")))
+
+        for table in harness.DISPOSITION_TABLES:
+            for kind in ("missing", "duplicated", "different"):
+                changed = {key: list(value) for key, value in rows.items()}
+                if kind == "missing":
+                    changed[table].pop()
+                elif kind == "duplicated":
+                    changed[table].append(changed[table][0])
+                else:
+                    changed[table][0] = changed[table][0].rsplit("\t", 1)[0] + "\tanother value"
+                self.runtime.query = Mock(side_effect=list(changed.values()))
+                self.runtime.request = Mock(side_effect=answers)
+                with self.subTest(table=table, kind=kind), self.assertRaisesRegex(
+                        HarnessFailure, "^disposition_" + table + "_not_stored_as_declared$"):
+                    self.runtime.check_dispositions("owned", "db", "upgrade")
+
+        configuration = answers[0][1]
+        renamed = [{**configuration["dispositions"][0], "name": "Otro"}, *configuration["dispositions"][1:]]
+        for changed, reason in (
+                ([(500, None), answers[1]], "emrapi_configuration_unavailable"),
+                # This is how the module answers when it cannot read the file or does not find a concept.
+                ([(200, {**configuration, "dispositions": None}), answers[1]], "emrapi_cannot_read_dispositions"),
+                ([(200, {**configuration, "dispositions": renamed}), answers[1]], "emrapi_cannot_read_dispositions"),
+                ([(200, {**configuration, "dispositionDescriptor": None}), answers[1]], "emrapi_concept_not_found"),
+                ([(200, {**configuration, "denyAdmissionConcept": None}), answers[1]], "emrapi_concept_not_found"),
+                ([(200, {**configuration, "admissionEncounterType": {"uuid": "8993b43c-7878-4e80-9257-1da45e84a904"}}),
+                  answers[1]], "emrapi_admission_encounter_type_not_updated"),
+                ([answers[0], (200, None)], "emrapi_inpatient_requests_unavailable"),
+                ([answers[0], (500, {"results": []})], "emrapi_inpatient_requests_unavailable")):
+            self.runtime.query = Mock(side_effect=list(rows.values()))
+            self.runtime.request = Mock(side_effect=changed)
+            with self.subTest(reason=reason), self.assertRaisesRegex(HarnessFailure, "^" + reason + "$"):
+                self.runtime.check_dispositions("owned", "db", "restart")
+
+    def test_reviewed_additions_cannot_replace_old_ids_uuids_or_other_tables(self):
         baseline = {key: ("1\told-uuid\tunchanged",) for key in harness.TERMINOLOGY_TABLES}
         additions = {"mappings": ("2\tnew-uuid\tnew",)}
-        expected = self.runtime.expected_etnias_insertions(baseline, additions)
+        expected = self.runtime.expected_insertions(baseline, additions, harness.ETHNICITY_TABLES)
         self.assertEqual(expected["mappings"], (*baseline["mappings"], *additions["mappings"]))
         self.assertEqual(expected["answers"], baseline["answers"])
         for invalid in ({"mappings": ("1\tnew-uuid\tnew",)}, {"mappings": ("2\told-uuid\tnew",)},
                         {"answers": ("2\tnew-uuid\tnew",)}):
             with self.subTest(invalid=invalid), self.assertRaises(HarnessFailure):
-                self.runtime.expected_etnias_insertions(baseline, invalid)
+                self.runtime.expected_insertions(baseline, invalid, harness.ETHNICITY_TABLES)
 
     def test_birth_length_requires_native_decimal_metadata_with_the_existing_identity_and_unit(self):
         identifier = guards.BIRTH_LENGTH_UUID
@@ -359,6 +441,7 @@ class HarnessContracts(unittest.TestCase):
         vitamin_a = "\t".join(vitamin_a_result().split("\t")[:6])
         runtime.check_vitamin_a_measurement = Mock(return_value=vitamin_a)
         runtime.check_etnias = Mock(return_value={})
+        runtime.check_dispositions = Mock(return_value={})
         runtime.request = Mock(return_value=(201, {"uuid": "10000000-0000-4000-8000-000000000001"}))
         runtime.create_birth_length_observation = Mock(return_value=["original observation"])
         runtime.query = Mock(return_value=["original observation", "second observation"])
@@ -386,6 +469,7 @@ class HarnessContracts(unittest.TestCase):
         for call in runtime.start_backend.call_args_list[1:]:
             self.assertEqual(call.kwargs, {"data_volume": "owned-volume"})
         runtime.check_retained_checksums.assert_called_once()
+        self.assertEqual([call.args[-1] for call in runtime.check_dispositions.call_args_list], ["upgrade", "restart"])
         self.assertEqual(runtime.check_vitamin_a_measurement.call_args_list,
                          [unittest.mock.call("owned-db"), unittest.mock.call("owned-db")])
 
@@ -434,11 +518,13 @@ class HarnessContracts(unittest.TestCase):
                                              ("restart", "owned-volume")]
         runtime.terminology_identity_snapshot.side_effect = [identities] * 4
         runtime.expected_vitamin_a_insertion = Mock(side_effect=AssertionError("existing concept must be preserved"))
-        runtime.expected_etnias_insertions = Mock(side_effect=AssertionError("existing references must be preserved"))
+        runtime.expected_insertions = Mock(side_effect=lambda before, additions, tables: before)
         with patch.object(harness, "emit"):
             runtime.ocl_transition_run(upgrade=True)
         runtime.expected_vitamin_a_insertion.assert_not_called()
-        runtime.expected_etnias_insertions.assert_not_called()
+        # This baseline already has the ethnicity references: only the dispositions are new.
+        self.assertEqual([call.args[2] for call in runtime.expected_insertions.call_args_list],
+                         [harness.DISPOSITION_TABLES])
 
     def test_terminology_drift_reports_only_fixed_columns_and_counts_without_accepting_changes(self):
         before = {key: () for key in harness.TERMINOLOGY_TABLES}
@@ -906,6 +992,8 @@ class HarnessContracts(unittest.TestCase):
             "SIHSALUS Indicadores\tReviewed role\tda21e37c-246e-4a1f-8ace-ca17b03ff4b5",
             "SIHSALUS Indicadores editar\tReviewed role\t9437d70d-2195-4b93-84ed-a4e6e17558a9",
             "SIHSALUS Referencias\tReviewed role\t25fc9360-1002-4367-b6c4-61115e1c5bfb",
+            "SIHSALUS Hospitalización\tReviewed role\t8f347e4c-12c2-4978-a66f-62aa4369790b",
+            "SIHSALUS Caja\tReviewed role\t70037a32-6242-44b2-b695-d30489f4791c",
         })
         self.assertEqual(set(actual["role_privilege"]), {"Other\tKeep"} | {
             role + "\t" + privilege
@@ -916,12 +1004,14 @@ class HarnessContracts(unittest.TestCase):
         self.assertEqual(actual["user_role"], [])
         self.assertEqual(before["role"], ["Other\tKeep\tother"])
 
-    def test_existing_role_additions_are_limited_to_the_reviewed_cred_and_referral_access(self):
+    def test_existing_role_additions_are_limited_to_the_reviewed_access(self):
         self.assertEqual(guards.CURRENT_EXISTING_ROLE_ADDITIONS, {"SIHSALUS Consulta Externa": frozenset(
             "app:hoja.clinica.cred." + area + suffix
             for area in ("antecedentes", "cursoVida", "estimulacionTemprana",
                          "inmunizaciones", "ninoSano", "nutricion")
-            for suffix in ("", ".editar")) | {"app:referencias", "app:referencias.editar"}})
+            for suffix in ("", ".editar")) | {"app:referencias", "app:referencias.editar"},
+            "Personal de Emergencia": frozenset({
+                "Edit Patient Identifiers", "Get Concept Sources", "App: Can generate a Patient Identity Sticker"})})
 
     def test_emrapi_refresh_adds_only_declared_compatibility_and_then_is_stable(self):
         self.runtime.hospital_compatibility = {"app:home.editar"}

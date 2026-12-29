@@ -28,9 +28,15 @@ class AmpathFormIdentityTest(unittest.TestCase):
                 "concepts": [{"id": "1", "external_id": "synthetic-concept", "datatype": "Text"}],
             }))
         encounters = root / "encountertypes.csv"
-        encounters.write_text("Uuid,Name,Void/Retire\nsynthetic-encounter,Synthetic encounter,false\n")
+        encounters.write_text(
+            "Uuid,Name,Void/Retire\nsynthetic-encounter,Synthetic encounter,false\n"
+            "admission,Admission,\ntransfer,Transfer,\ndischarge,Discharge,\n")
+        self.mappings = root / "metadatatermmappings.csv"
+        self.mappings.write_text(
+            "Mapping code,Metadata Uuid\nemr.admissionEncounterType,admission\n"
+            "emr.transferWithinHospitalEncounterType,transfer\nemr.exitFromInpatientEncounterType,discharge\n")
         for name, value in (("FORM_DIR", self.forms), ("OCL_DIR", ocl),
-                            ("ENCOUNTER_TYPES_PATH", encounters)):
+                            ("ENCOUNTER_TYPES_PATH", encounters), ("METADATA_MAPPINGS_PATH", self.mappings)):
             patcher = patch.object(validator, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -121,6 +127,25 @@ class AmpathFormIdentityTest(unittest.TestCase):
         status, output = self.run_validator()
         self.assertEqual(1, status, output)
         self.assertIn('warnsWhenExpression', output)
+
+    def test_a_clinical_form_never_moves_a_patient_out_of_the_ward(self):
+        self.write_form("note.json")
+        self.assertEqual(0, self.run_validator()[0])
+        for movement in ("admission", "transfer", "discharge"):
+            with self.subTest(movement=movement):
+                self.write_form("note.json", encounter=movement.capitalize(), encounterType=movement)
+                status, output = self.run_validator()
+                self.assertEqual(1, status, output)
+                self.assertIn("would change the ward", output)
+        self.write_form("note.json")
+        mappings = self.mappings.read_text()
+        for broken in (mappings.replace("discharge", "transfer"), mappings.replace("discharge", "unknown"),
+                       mappings.replace("emr.exitFromInpatientEncounterType", "emr.other")):
+            with self.subTest(broken=broken):
+                self.mappings.write_text(broken)
+                status, output = self.run_validator()
+                self.assertEqual(1, status, output)
+                self.assertIn("three different active rows", output)
 
     def test_accepts_literal_options_for_text_observations(self):
         self.write_form("select.json", pages=[{"sections": [{"questions": [{

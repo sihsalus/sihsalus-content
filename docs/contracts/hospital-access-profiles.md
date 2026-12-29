@@ -172,6 +172,43 @@ debe respaldar `SIHSALUS CRED - Pruebas` en DEV y QLTY y añadir solo estos dos
 permisos. Validar con una sesión nueva que las tres secciones carguen. Revertir
 retirándolos.
 
+### Emergencia, Hospitalización y Caja
+
+Hasta esta revisión solo `SIHSALUS Soporte` podía usar las páginas de hospitalización y
+de cobros, y `Personal de Emergencia` no podía terminar un ingreso. Los permisos salen de
+las pruebas en navegador del frontend, con cuentas que no son administradoras.
+
+| Rol | Se asigna además de | Para qué |
+| --- | --- | --- |
+| `Personal de Emergencia` (existente) | `SIHSALUS Login`, `Provider` | Atención de emergencia |
+| `SIHSALUS Hospitalización` (nuevo) | `Enfermera` o `SIHSALUS Consulta Externa` | Ingresar, asignar cama, trasladar y dar de alta |
+| `SIHSALUS Caja` (nuevo) | `Admision` | Crear, corregir y cobrar cuentas |
+
+`Personal de Emergencia` recibe tres permisos:
+
+- `Edit Patient Identifiers`: sin él el servidor no genera el número de historia clínica
+  y no se puede registrar a nadie.
+- `Get Concept Sources`: sin él la lectura de signos vitales responde 500.
+- `App: Can generate a Patient Identity Sticker`: sin él la etiqueta del paciente responde 500.
+
+Tres permisos de los roles nuevos abren más de lo que la tarea necesita, porque así los
+exigen los módulos. Las páginas de administración siguen cerradas para estos roles, pero la
+API no:
+
+| Permiso | Por qué hace falta | Qué más permite por la API |
+| --- | --- | --- |
+| `Edit Admission Locations` | El módulo de camas lo exige junto con `Assign Beds` para asignar una cama | Cambiar los datos y la distribución de una sala. No permite crear ni editar camas (`Edit Beds`) |
+| `Manage Cashier Metadata` | El módulo de cobros lo exige hasta para listar las cajas | Crear, cambiar y retirar cajas |
+| `View Metadata Via Mapping` | EMRAPI lo exige para reconocer los tipos de encuentro; sin él la sala no muestra a nadie | Resolver cualquier metadato por su código; es de lectura |
+
+Nadie puede eliminar una cuenta por cobrar: el módulo exige `Delete Cashier Bills`, un
+permiso que no crea. No se define aquí porque anular cobros requiere decidir primero quién
+responde por ello.
+
+**Aplicación pendiente:** el contenido no asigna roles a personas. Un administrador
+autorizado los asigna después de publicar y desplegar la versión que los contenga. Revertir
+retirando las asignaciones y, en Emergencia, los tres permisos.
+
 ## Propiedad de los metadatos y aplicación
 
 Initializer carga los dos roles de `roles_hospital_operations.csv` y las cinco

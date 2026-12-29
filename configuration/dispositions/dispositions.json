@@ -1,17 +1,30 @@
 [
   {
     "uuid": "b37386de-b14d-4830-84b6-11324cd96aab",
-    "name": "Admitir al Hospital",
-    "conceptCode": "f2dca1bb-bc4c-4d6c-a5c9-c6e41a592a0e",
+    "name": "Hospitalizar",
+    "conceptCode": "9b06581f-0d10-4416-ace6-bcba4403edb0",
     "type": "ADMIT",
-    "careSettingType": "INPATIENT",
-    "actions": [
-      "admitToSpecificLocationAction"
-    ],
+    "careSettingTypes": ["OUTPATIENT"],
     "additionalObs": [
       {
-        "label": "Ubicación de Admisión",
-        "conceptCode": "5fc29316-0869-4b3b-ae2f-cc37c6014eb7",
+        "label": "Sala de hospitalización solicitada",
+        "conceptCode": "6ce2d166-61cd-413f-b134-cc9e3fc04765",
+        "params": {
+          "type": "org.openmrs.Location"
+        }
+      }
+    ]
+  },
+  {
+    "uuid": "0e91721e-1bc9-44f6-a0b4-3642df046273",
+    "name": "Trasladar a otra sala",
+    "conceptCode": "41080522-2877-49f3-92a6-d4a53056fae0",
+    "type": "TRANSFER",
+    "careSettingTypes": ["INPATIENT"],
+    "additionalObs": [
+      {
+        "label": "Sala de destino del traslado",
+        "conceptCode": "623f2d62-387c-4170-849d-8342d7985c24",
         "params": {
           "type": "org.openmrs.Location"
         }
@@ -20,58 +33,46 @@
   },
   {
     "uuid": "16a8ef88-3590-4430-8f06-e19f18ef2e07",
-    "name": "Alta Hospitalaria",
+    "name": "Alta hospitalaria",
     "conceptCode": "c71c1bda-d909-4b84-9218-609c69e1eb7e",
     "type": "DISCHARGE",
-    "actions": [
-      "closeCurrentVisitAction"
-    ]
+    "careSettingTypes": ["INPATIENT"]
   },
   {
     "uuid": "799820e5-834a-4269-9724-4e061e288ece",
-    "name": "Transferir a Otro Establecimiento",
-    "conceptCode": "677f9fa8-c843-4cda-a8e4-6e1166a6d8f6",
-    "type": "TRANSFER",
-    "actions": [
-      "transferToSpecificLocationAction"
-    ],
+    "name": "Referencia a otro establecimiento",
+    "conceptCode": "4e9fc2d4-ea88-4a2a-a977-884c7a33e053",
+    "type": "DISCHARGE",
     "additionalObs": [
       {
-        "label": "Ubicación de Transferencia",
-        "conceptCode": "6a1e18c1-8874-45fe-92dd-26758d5d6ba7",
-        "params": {
-          "type": "org.openmrs.Location"
-        }
+        "label": "Establecimiento destino de la referencia",
+        "conceptCode": "6a1e18c1-8874-45fe-92dd-26758d5d6ba7"
       }
     ]
+  },
+  {
+    "uuid": "ea5acb8c-dd30-483c-bb95-bdabc8267f37",
+    "name": "Retiro voluntario",
+    "conceptCode": "19885ea5-f0ae-4568-82e8-2c40f595fd87",
+    "type": "DISCHARGE"
   },
   {
     "uuid": "c94adab7-5534-45e1-b6d5-e1dd3a8dbc23",
-    "name": "Fallecido",
+    "name": "Fallecimiento",
     "conceptCode": "1b3c9822-74ee-4ce5-a3b3-bac03ca44df5",
-    "type": "DISCHARGE",
-    "actions": [
-      "markPatientDeadAction",
-      "closeCurrentVisitAction"
-    ]
+    "type": "DISCHARGE"
+  },
+  {
+    "uuid": "f1509654-de2a-49fa-b358-12d022213e6a",
+    "name": "Fuga",
+    "conceptCode": "048fa4b5-e5a0-48ee-bd30-09e7541d35e3",
+    "type": "DISCHARGE"
   },
   {
     "uuid": "ce4310fa-4453-41a0-8a8b-6a6f0bf2dcb6",
-    "name": "Observación",
-    "conceptCode": "f2dca1bb-bc4c-4d6c-a5c9-c6e41a592a0e",
-    "type": "ADMIT",
-    "careSettingType": "INPATIENT",
-    "actions": [
-      "admitToSpecificLocationAction"
-    ],
-    "additionalObs": [
-      {
-        "label": "Ubicación de Observación",
-        "conceptCode": "5fc29316-0869-4b3b-ae2f-cc37c6014eb7",
-        "params": {
-          "type": "org.openmrs.Location"
-        }
-      }
-    ]
+    "name": "Permanecer en observación",
+    "conceptCode": "d19ad884-6b7f-46a8-85c8-6d5bb1a7a197",
+    "careSettingTypes": ["OUTPATIENT"],
+    "keepsVisitOpen": true
   }
 ]
