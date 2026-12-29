@@ -992,6 +992,8 @@ class HarnessContracts(unittest.TestCase):
             "SIHSALUS Indicadores\tReviewed role\tda21e37c-246e-4a1f-8ace-ca17b03ff4b5",
             "SIHSALUS Indicadores editar\tReviewed role\t9437d70d-2195-4b93-84ed-a4e6e17558a9",
             "SIHSALUS Referencias\tReviewed role\t25fc9360-1002-4367-b6c4-61115e1c5bfb",
+            "SIHSALUS Hospitalización\tReviewed role\t8f347e4c-12c2-4978-a66f-62aa4369790b",
+            "SIHSALUS Caja\tReviewed role\t70037a32-6242-44b2-b695-d30489f4791c",
         })
         self.assertEqual(set(actual["role_privilege"]), {"Other\tKeep"} | {
             role + "\t" + privilege
@@ -1002,12 +1004,14 @@ class HarnessContracts(unittest.TestCase):
         self.assertEqual(actual["user_role"], [])
         self.assertEqual(before["role"], ["Other\tKeep\tother"])
 
-    def test_existing_role_additions_are_limited_to_the_reviewed_cred_and_referral_access(self):
+    def test_existing_role_additions_are_limited_to_the_reviewed_access(self):
         self.assertEqual(guards.CURRENT_EXISTING_ROLE_ADDITIONS, {"SIHSALUS Consulta Externa": frozenset(
             "app:hoja.clinica.cred." + area + suffix
             for area in ("antecedentes", "cursoVida", "estimulacionTemprana",
                          "inmunizaciones", "ninoSano", "nutricion")
-            for suffix in ("", ".editar")) | {"app:referencias", "app:referencias.editar"}})
+            for suffix in ("", ".editar")) | {"app:referencias", "app:referencias.editar"},
+            "Personal de Emergencia": frozenset({
+                "Edit Patient Identifiers", "Get Concept Sources", "App: Can generate a Patient Identity Sticker"})})
 
     def test_emrapi_refresh_adds_only_declared_compatibility_and_then_is_stable(self):
         self.runtime.hospital_compatibility = {"app:home.editar"}

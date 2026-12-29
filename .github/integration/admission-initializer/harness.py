@@ -23,7 +23,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 from guards import (
     BACKEND, DISTRO_SHA, IMAGE_CONTENT_SHA, IMAGE_CONTENT_VERSION, BASELINE_SHA, DATABASE_IMAGE, DATABASE,
     OWNER_LABEL, CANONICAL_ROLE, LEGACY_ROLE, CANONICAL_UUID, EMRAPI_ROLES, CHANGESET,
-    INITIALIZER_VERSION, ROLES_FILE, CURRENT_ADMISSION_ADDITIONS, CURRENT_EMRAPI_ADDITIONS, CURRENT_CORE_ROLE_ADDITIONS,
+    INITIALIZER_VERSION, ROLES_FILE, HCE_ROLES_FILE, CURRENT_ADMISSION_ADDITIONS, CURRENT_EMRAPI_ADDITIONS, CURRENT_CORE_ROLE_ADDITIONS,
     CURRENT_EXISTING_ROLE_ADDITIONS, ROLES_CHECKSUM, LIQUIBASE_CHECKSUM, UUID_PATTERN, STRICT_JAVA, HarnessFailure,
     require, checked, validate_runner, properties, extract_archive,
     single_file_archive, assemble, validate_assembly, sql_string, admission_privileges,
@@ -334,6 +334,9 @@ class Harness:
                 and set(filter(None, row["Privileges"].split(";"))) == reviewed["privileges"],
                 "unreviewed_current_core_role_delta",
             )
+        for path, rows in ((baseline, baseline_roles), (candidate, candidate_roles)):
+            with (path / HCE_ROLES_FILE).open(encoding="utf-8-sig", newline="") as handle:
+                rows.extend(csv.DictReader(handle))
         for name, additions in CURRENT_EXISTING_ROLE_ADDITIONS.items():
             old, new = [[set(row["Privileges"].split(";")) for row in rows if row["Role name"] == name]
                         for rows in (baseline_roles, candidate_roles)]
@@ -348,10 +351,11 @@ class Harness:
         assemble(self.image_config, original, baseline, self.baseline_config)
         receipt = assemble(self.image_config, original, candidate, self.candidate_config)
         # Exercise the historical checksum regression independently of later
-        # approved role changes, then load the exact candidate CSV separately.
+        # approved role changes, then load the exact candidate CSVs separately.
         self.historical_config = self.directory / "config-historical-roles"
         shutil.copytree(self.candidate_config, self.historical_config)
-        shutil.copyfile(baseline / ROLES_FILE, self.historical_config / ROLES_FILE)
+        for name in (ROLES_FILE, HCE_ROLES_FILE):
+            shutil.copyfile(baseline / name, self.historical_config / name)
         self.role_md5 = hashlib.md5((baseline / ROLES_FILE).read_bytes()).hexdigest()
         self.candidate_role_md5 = hashlib.md5((candidate / ROLES_FILE).read_bytes()).hexdigest()
         self.network = self.prefix + "-network"

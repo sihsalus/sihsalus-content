@@ -43,6 +43,7 @@ INITIALIZER_VERSION = "2.13.0-sihsalus.2"
 CONFIG_PREFIX = "configuration"
 LEGACY_CONFIG_PREFIX = "configuration/backend_configuration"
 ROLES_FILE = "roles/roles-core.csv"
+HCE_ROLES_FILE = "roles/roles_peru_hce.csv"
 CURRENT_ADMISSION_ADDITIONS = frozenset({"app:home.libroAtenciones"})
 # Privileges introduced by the current content revision. EMRAPI classifies every
 # name that is not "App: " or "Task: " as an API privilege and grants it to its
@@ -68,6 +69,21 @@ CURRENT_CORE_ROLE_ADDITIONS = {
             "Add Observations", "Edit Observations",
         }),
     },
+    "SIHSALUS Hospitalización": {
+        "uuid": "8f347e4c-12c2-4978-a66f-62aa4369790b",
+        "privileges": frozenset({
+            "app:home.hospitalizacion", "app:home.hospitalizacion.editar", "app:opciones.registrarAcompanante",
+            "Get Admission Locations", "Edit Admission Locations", "Get Beds", "Assign Beds",
+            "Add People", "View Metadata Via Mapping",
+        }),
+    },
+    "SIHSALUS Caja": {
+        "uuid": "70037a32-6242-44b2-b695-d30489f4791c",
+        "privileges": frozenset({
+            "app:home.facturacion", "app:home.facturacion.editar", "View Cashier Bills", "Manage Cashier Bills",
+            "Manage Cashier Metadata",
+        }),
+    },
 }
 # Privileges added to a role that already existed in the historical baseline.
 CURRENT_EXISTING_ROLE_ADDITIONS = {
@@ -79,6 +95,9 @@ CURRENT_EXISTING_ROLE_ADDITIONS = {
         "app:hoja.clinica.cred.ninoSano", "app:hoja.clinica.cred.ninoSano.editar",
         "app:hoja.clinica.cred.nutricion", "app:hoja.clinica.cred.nutricion.editar",
         "app:referencias", "app:referencias.editar",
+    }),
+    "Personal de Emergencia": frozenset({
+        "Edit Patient Identifiers", "Get Concept Sources", "App: Can generate a Patient Identity Sticker",
     }),
 }
 ROLES_CHECKSUM = "configuration_checksums/roles/roles-core.checksum"
