@@ -126,10 +126,11 @@ la fecha de la muestra mediante los helpers nativos de Core. Así, una muestra
 neonatal histórica no coincide también con la banda de edad actual del paciente.
 Las filas neonatales reutilizan el concepto `sihsalus:1030`
 (`c2380004-0000-4000-8000-000000000004`), semanas de prematuridad, capturado por
-CRED-009 y CRED-026: un valor positivo hasta 20 identifica prematuridad; cero
-explícito permite los rangos de nacidos a término. Un dato ausente, inválido o
-posterior a la muestra no establece esa condición. Las bandas de prematuros son
-0–<1, 1–<4 y 4–<8 semanas completas, conforme a las semanas de vida de tabla 13.
+CRED-004, CRED-009, CRED-026 y CRED-028, que aceptan 0 o de 4 a 20: un valor positivo
+hasta 20 identifica prematuridad; cero explícito permite los rangos de nacidos a
+término. Un dato ausente, inválido o posterior a la muestra no establece esa
+condición. Las bandas de prematuros son 0–<1, 1–<4 y 4–<8 semanas completas, conforme
+a las semanas de vida de tabla 13.
 
 Los rangos maternos reutilizan los estados del programa existente: «Control
 Prenatal»/«Parto» para gestación y «Posparto» para puerperio. Se consulta el estado

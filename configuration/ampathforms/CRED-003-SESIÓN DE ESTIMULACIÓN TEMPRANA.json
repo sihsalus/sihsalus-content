@@ -32,6 +32,9 @@
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaSesion && patient.birthDate ? dayjs(fechaSesion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "0",
                 "max": "60",
                 "step": 1,
@@ -249,5 +252,5 @@
   "referencedForms": [],
   "uuid": "0bfa8707-33ce-440a-95e0-5d5e656a2770",
   "description": "Registro de sesiones de estimulación temprana del desarrollo infantil, originado en la NTS 137 MINSA. Áreas: motora, coordinación, social, lenguaje. El marco CRED actual es la NTS 238-MINSA/DGIESP-2025, aprobada por RM 682-2025/MINSA, que derogó la NTS 137.",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

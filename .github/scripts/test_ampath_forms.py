@@ -112,6 +112,22 @@ class AmpathFormIdentityTest(unittest.TestCase):
                 self.assertEqual(1, status, output)
                 self.assertIn('missingResponse', output)
 
+    def test_arrow_parameters_are_local_but_unknown_fields_still_fail(self):
+        self.assertEqual(
+            {'missingWeeks'},
+            validator.expression_references('[missingWeeks * 7].map((dias) => (dias < 0 ? undefined : dias))[0]'),
+        )
+
+    def test_rejects_alerts_that_the_form_engine_never_shows(self):
+        self.write_form('alert.json', pages=[{'sections': [{'questions': [{
+            'id': 'altitude', 'type': 'obs',
+            'questionOptions': {'rendering': 'text', 'concept': 'synthetic-concept'},
+            'alert': {'alertWhenExpression': 'altitude >= 500', 'message': 'Correct the result'},
+        }]}]}])
+        status, output = self.run_validator()
+        self.assertEqual(1, status, output)
+        self.assertIn('warnsWhenExpression', output)
+
     def test_a_clinical_form_never_moves_a_patient_out_of_the_ward(self):
         self.write_form("note.json")
         self.assertEqual(0, self.run_validator()[0])

@@ -32,6 +32,7 @@
               "questionOptions": {
                 "rendering": "select",
                 "concept": "c4010001-0000-4000-8000-000000000001",
+                "defaultValue": "c4010013-0000-4000-8000-000000000013",
                 "answers": [
                   {
                     "concept": "c4010013-0000-4000-8000-000000000013",
@@ -42,19 +43,97 @@
               "validators": []
             },
             {
-              "label": "Edad del niño (meses)",
+              "label": "Edad cronológica (meses)",
               "type": "obs",
               "required": true,
               "id": "edadMeses",
               "questionOptions": {
                 "rendering": "number",
                 "concept": "1410AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day'), 'month') : undefined"
+                },
                 "min": "1",
                 "max": "30",
                 "step": 1,
                 "disallowDecimals": true
               },
               "hideSteppers": true,
+              "readonly": true,
+              "validators": []
+            },
+            {
+              "label": "Semanas de prematuridad",
+              "type": "obs",
+              "required": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2",
+              "id": "semanasPrematuridad",
+              "questionInfo": "40 menos la edad gestacional al nacer. Escriba 0 si nació con 37 semanas o más.",
+              "questionOptions": {
+                "rendering": "number",
+                "concept": "c2380004-0000-4000-8000-000000000004",
+                "min": "0",
+                "max": "20",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "hide": {
+                "hideWhenExpression": "dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
+              "hideSteppers": true,
+              "validators": [
+                {
+                  "type": "js_expression",
+                  "failsWhenExpression": "myValue > 0 && myValue < 4",
+                  "message": "Con 37 semanas o más nació a término: escriba 0."
+                },
+                {
+                  "type": "js_expression",
+                  "warnsWhenExpression": "myValue > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'day') < myValue * 7",
+                  "message": "Aún no llega a las 40 semanas corregidas: reprograme la evaluación."
+                }
+              ]
+            },
+            {
+              "label": "Edad corregida (días)",
+              "type": "obs",
+              "required": false,
+              "id": "edadCorregidaDias",
+              "questionOptions": {
+                "rendering": "number",
+                "concept": "c2380003-0000-4000-8000-000000000003",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate && semanasPrematuridad > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2 ? [dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day').add(semanasPrematuridad * 7, 'day'), 'day')].map((dias) => (dias < 0 ? undefined : dias))[0] : undefined"
+                },
+                "min": "0",
+                "max": "730",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "hide": {
+                "hideWhenExpression": "isEmpty(semanasPrematuridad) || semanasPrematuridad < 4 || dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2"
+              },
+              "hideSteppers": true,
+              "readonly": true,
+              "validators": []
+            },
+            {
+              "label": "Edad para aplicar la prueba (meses)",
+              "type": "control",
+              "required": false,
+              "id": "edadAplicableMeses",
+              "questionInfo": "En prematuros menores de 2 años es la edad corregida.",
+              "questionOptions": {
+                "rendering": "number",
+                "calculate": {
+                  "calculateExpression": "fechaEvaluacion && patient.birthDate && (!isEmpty(semanasPrematuridad) || dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') >= 2) ? dayjs(fechaEvaluacion).startOf('day').diff(dayjs(patient.birthDate).startOf('day').add(semanasPrematuridad > 3 && dayjs(fechaEvaluacion).diff(dayjs(patient.birthDate), 'year') < 2 ? semanasPrematuridad * 7 : 0, 'day'), 'month') : undefined"
+                },
+                "min": "0",
+                "max": "30",
+                "step": 1,
+                "disallowDecimals": true
+              },
+              "hideSteppers": true,
+              "readonly": true,
               "validators": []
             },
             {
@@ -724,5 +803,5 @@
   "referencedForms": [],
   "uuid": "c2280000-0000-4000-8000-000000000028",
   "description": "Registro estructurado del perfil de 12 líneas del TPED mediante el mayor hito alcanzado por línea. Instrumento legado de la NTS 137, conservado como apoyo complementario; no reemplaza Huanca ni EDI bajo la NTS 238.",
-  "version": "1.0.1"
+  "version": "1.1.0"
 }

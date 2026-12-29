@@ -289,7 +289,7 @@
                 },
                 {
                   "id": "indicFierroAcFolicoMayorOIgualA16SemanasTabletas",
-                  "label": "Indic. Fierro/Ac. Fólico (Mayor o igual a 16 semanas) (tabletas)",
+                  "label": "Indic. Fierro/Ac. Fólico desde las 14 semanas (tabletas)",
                   "type": "obs",
                   "questionOptions": {
                     "rendering": "number",
