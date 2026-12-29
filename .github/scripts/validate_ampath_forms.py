@@ -15,6 +15,16 @@ OCL_DIR = Path("configuration/ocl")
 ENCOUNTER_TYPES_PATH = Path(
     "configuration/encountertypes/encountertypes.csv"
 )
+METADATA_MAPPINGS_PATH = Path(
+    "configuration/metadatatermmappings/"
+    "metadatatermmappings-core-sihsalus.csv"
+)
+# EMRAPI takes the ward of a patient from the last encounter of these types.
+WARD_MOVEMENT_CODES = {
+    "emr.admissionEncounterType",
+    "emr.transferWithinHospitalEncounterType",
+    "emr.exitFromInpatientEncounterType",
+}
 AMPATH_FORMS_NAMESPACE_UUID = "794c4598-ab82-47ca-8d18-483a8abe6f4f"
 REQUIRED_TOP_LEVEL = {
     "name",
@@ -233,6 +243,25 @@ def load_encounter_types():
     except (OSError, csv.Error) as error:
         errors.append(f"{ENCOUNTER_TYPES_PATH}: cannot load encounter types: {error}")
     return encounter_types, errors
+
+
+def load_ward_movements(encounter_types, errors):
+    """Encounter types that admit, move or discharge a patient, by UUID."""
+    movements = {}
+    try:
+        with METADATA_MAPPINGS_PATH.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row["Mapping code"] in WARD_MOVEMENT_CODES:
+                    movements[row["Metadata Uuid"]] = row["Mapping code"]
+    except (OSError, csv.Error, KeyError) as error:
+        errors.append(f"{METADATA_MAPPINGS_PATH}: cannot load metadata mappings: {error}")
+        return movements
+    if set(movements.values()) != WARD_MOVEMENT_CODES or not movements.keys() <= encounter_types.keys():
+        errors.append(
+            f"{METADATA_MAPPINGS_PATH}: {', '.join(sorted(WARD_MOVEMENT_CODES))} must name three "
+            f"different active rows of {ENCOUNTER_TYPES_PATH}"
+        )
+    return movements
 
 
 def resolve_concept(path, node, external_id, role, bundle, errors):
@@ -547,6 +576,7 @@ def main():
     encounter_types, encounter_errors = load_encounter_types()
     errors.extend(bundle_errors)
     errors.extend(encounter_errors)
+    ward_movements = load_ward_movements(encounter_types, errors)
 
     form_uuids = {}
     persisted_uuids = {}
@@ -556,6 +586,13 @@ def main():
         errors.extend(form_errors)
         if data is None:
             continue
+
+        movement = ward_movements.get(data.get("encounterType"))
+        if movement:
+            errors.append(
+                f"{path}: encounterType {data['encounterType']} is {movement}: every saved form "
+                "would change the ward where EMRAPI finds the patient"
+            )
 
         for node in walk(data):
             options = node.get("questionOptions")
