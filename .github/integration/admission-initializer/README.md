@@ -120,14 +120,21 @@ it compares the loaded bytes rather than the package template. Unchanged and
 historical checksums remain exact, and every candidate OCL ZIP must have its
 actual checksum. The helper does not modify the backend configuration or checksums.
 Upgrade compares every concept identity, set/answer relationship including
-`sort_weight`, reference map, term and source. The only expected new concept is
-the native vitamin A dose UUID `9c0b51ef-0d4c-49a3-bdbb-2ee7083fe778`:
-it must be a new active Question/Numeric concept with UI, minimum zero and no
-decimals. Etnias adds exactly 58 validated MINSA reference maps, 58 terms and one
-source, preserving every baseline row and primary key. Both scenarios check all
-etnia name identities and native searches by code/synonym, including unknown
-codes; restart repeats the checks. No other graph change is accepted. See the
+`sort_weight`, reference map, term and source. The expected new concepts are the
+native vitamin A dose UUID `9c0b51ef-0d4c-49a3-bdbb-2ee7083fe778`, which must be a
+new active Question/Numeric concept with UI, minimum zero and no decimals, and the
+rows of `configuration/concepts/inpatient_disposition_concepts.csv` with exactly
+the answers, members and EMRAPI codes that the file declares. Etnias adds exactly
+58 validated MINSA reference maps, 58 terms and one source, preserving every
+baseline row and primary key. Both scenarios check all etnia name identities and
+native searches by code/synonym, including unknown codes; restart repeats the
+checks. No other graph change is accepted. See the
 [etnia contract](../../../docs/contracts/etnias-minsa.md).
+
+After each load, EMRAPI must return the dispositions of
+`configuration/dispositions/dispositions.json` and the concepts that it finds by
+code, and answer the list of admission and transfer requests. It answers null, not
+an error, when it cannot read the file, so the content is compared.
 
 Birth length changes only `allow_decimal:false` to `true`, preserving its Numeric
 UUID, internal identity and `cm` unit. Upgrade first creates a historical 30 cm

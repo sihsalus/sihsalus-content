@@ -90,6 +90,19 @@ TERMINOLOGY_TABLES = {
 }
 VITAMIN_A_DOSE_UUID = "9c0b51ef-0d4c-49a3-bdbb-2ee7083fe778"
 ETHNICITY_VERSION = "2026-10-21-01"
+ETHNICITY_TABLES = ("mappings", "terms", "sources")
+DISPOSITION_CONCEPTS_FILE = "concepts/inpatient_disposition_concepts.csv"
+DISPOSITIONS_FILE = "dispositions/dispositions.json"
+DISPOSITION_TABLES = ("concepts", "sets", "answers", "mappings", "terms")
+# Where EMRAPI answers with the concept that it found by each code.
+EMRAPI_CONCEPTS = {
+    "Disposition Concept Set": ("dispositionDescriptor", "dispositionSetConcept"),
+    "Disposition": ("dispositionDescriptor", "dispositionConcept"),
+    "Admission Location": ("dispositionDescriptor", "admissionLocationConcept"),
+    "Internal Transfer Location": ("dispositionDescriptor", "internalTransferLocationConcept"),
+    "Admission Decision": ("admissionDecisionConcept",),
+    "Deny Admission": ("denyAdmissionConcept",),
+}
 ADMISSION_SUPPLEMENT = "SIHSALUS Admision Hospitalaria"
 SUPPLEMENT_CHANGESET = "retire-admission-hospital-supplement-20260921"
 HOSPITAL_ROLES_FILE = "roles/roles_hospital_operations.csv"
@@ -619,18 +632,82 @@ class Harness:
         return additions
 
     @staticmethod
-    def expected_etnias_insertions(baseline, additions):
-        """Append only validated new reference rows; preserve every existing row and primary key."""
+    def expected_insertions(baseline, additions, tables):
+        """Append only validated new rows; preserve every existing row and primary key."""
         result = dict(baseline)
         for key, rows in additions.items():
-            require(key in {"mappings", "terms", "sources"}, "etnias_unexpected_table_addition")
+            require(key in tables, "unexpected_table_addition")
             previous = [r.split("\t") for r in baseline[key]]
             for row in rows:
                 fields = row.split("\t")
                 require(all(fields[0] != old[0] and fields[1] != old[1] for old in previous),
-                        "etnias_existing_reference_identity_reused")
+                        "existing_identity_reused")
             result[key] = tuple(sorted((*baseline[key], *rows), key=lambda r: int(r.split("\t")[0])))
         return result
+
+    def check_dispositions(self, backend, db, phase):
+        """The reviewed CSV is stored as it says, and EMRAPI can read the dispositions and look for requests."""
+        with (self.candidate_config / DISPOSITION_CONCEPTS_FILE).open(encoding="utf-8", newline="") as source:
+            declared = {row["Uuid"]: row for row in csv.DictReader(source)}
+
+        def listed(column):
+            return [(identifier, item.strip()) for identifier, row in declared.items()
+                    for item in row[column].split(";") if item.strip()]
+
+        codes = {code: identifier for identifier, code in listed("Mappings|SAME-AS|org.openmrs.module.emrapi")}
+        term = ("JOIN concept_reference_source s ON s.concept_source_id=t.concept_source_id "
+                "AND s.name='org.openmrs.module.emrapi' ")
+        # The row, the concept that it belongs to, and what the CSV declares for that concept.
+        stored = {
+            "concepts": ("concept x JOIN concept c ON c.concept_id=x.concept_id "
+                         "JOIN concept_class k ON k.concept_class_id=x.class_id "
+                         "JOIN concept_datatype d ON d.concept_datatype_id=x.datatype_id",
+                         "CONCAT(k.name,'/',d.name,'/',x.retired)",
+                         [(identifier, row["Data class"] + "/" + row["Data type"] + "/0")
+                          for identifier, row in declared.items()]),
+            "sets": ("concept_set x JOIN concept c ON c.concept_id=x.concept_set "
+                     "JOIN concept o ON o.concept_id=x.concept_id", "o.uuid", listed("Members")),
+            "answers": ("concept_answer x JOIN concept c ON c.concept_id=x.concept_id "
+                        "JOIN concept o ON o.concept_id=x.answer_concept", "o.uuid", listed("Answers")),
+            "mappings": ("concept_reference_map x JOIN concept c ON c.concept_id=x.concept_id "
+                         "JOIN concept_map_type y ON y.concept_map_type_id=x.concept_map_type_id "
+                         "JOIN concept_reference_term t ON t.concept_reference_term_id=x.concept_reference_term_id "
+                         + term, "CONCAT(y.name,'/',t.code)",
+                         [(identifier, "SAME-AS/" + code) for code, identifier in codes.items()]),
+            "terms": ("concept_reference_term x JOIN concept_reference_term t "
+                      "ON t.concept_reference_term_id=x.concept_reference_term_id " + term
+                      + "JOIN concept_reference_map m ON m.concept_reference_term_id=x.concept_reference_term_id "
+                      "JOIN concept c ON c.concept_id=m.concept_id", "t.code",
+                      [(identifier, code) for code, identifier in codes.items()]),
+        }
+        additions = {}
+        for key, (tables, value, expected) in stored.items():
+            columns = TERMINOLOGY_TABLES[key][1].split(",")
+            rows = [row.split("\t") for row in self.query(db,
+                "SELECT " + ",".join("x." + column for column in columns) + ",c.uuid," + value + " FROM " + tables
+                + " WHERE c.uuid IN (" + ",".join(map(sql_string, declared)) + ") ORDER BY x." + columns[0])]
+            require(sorted(tuple(row[len(columns):]) for row in rows) == sorted(expected),
+                    "disposition_" + key + "_not_stored_as_declared")
+            additions[key] = tuple("\t".join(row[:len(columns)]) for row in rows)
+
+        # EMRAPI answers null, instead of an error, for whatever it cannot read.
+        code, configuration = self.request(backend, "GET", "/emrapi/configuration?v=custom:"
+            "(dispositions:ref,dispositionDescriptor:ref,admissionDecisionConcept:ref,denyAdmissionConcept:ref)")
+        require(code == 200 and isinstance(configuration, dict), "emrapi_configuration_unavailable")
+        fields = ("uuid", "name", "conceptCode", "type", "careSettingTypes", "keepsVisitOpen")
+        published = json.loads((self.candidate_config / DISPOSITIONS_FILE).read_text(encoding="utf-8"))
+        require([[item.get(field) for field in fields] for item in configuration.get("dispositions") or []]
+                == [[item.get(field) for field in fields] for item in published], "emrapi_cannot_read_dispositions")
+        for name, path in EMRAPI_CONCEPTS.items():
+            found = configuration
+            for step in path:
+                found = (found or {}).get(step)
+            require((found or {}).get("uuid") == codes[name], "emrapi_concept_not_found")
+        code, requests = self.request(backend, "GET", "/emrapi/inpatient/request?dispositionType=ADMIT,TRANSFER")
+        require(code == 200 and isinstance(requests, dict) and requests.get("results") == [],
+                "emrapi_inpatient_requests_unavailable")
+        emit("dispositions", "PASSED", phase=phase, concepts=len(declared), dispositions=len(published))
+        return additions
 
     def check_birth_length(self, backend, db, decimal):
         rows = self.query(db, "SELECT c.concept_id,c.uuid,c.retired,dt.name,n.units,n.allow_decimal "
@@ -692,15 +769,19 @@ class Harness:
             require(self.history(db) == history, "ocl_upgrade_changed_liquibase_history")
             if self.ocl_baseline_version == OCL_BASELINE_VERSION:
                 identities = self.expected_vitamin_a_insertion(db, identities)
-                identities = self.expected_etnias_insertions(identities, self.check_etnias(backend, db, "upgrade"))
+                identities = self.expected_insertions(
+                    identities, self.check_etnias(backend, db, "upgrade"), ETHNICITY_TABLES)
             else:
                 self.check_vitamin_a_measurement(db)
                 self.check_etnias(backend, db, "upgrade")
+            identities = self.expected_insertions(
+                identities, self.check_dispositions(backend, db, "upgrade"), DISPOSITION_TABLES)
             self.assert_terminology_identity(db, identities, "upgrade")
             self.check_retained_checksums(checksums, self.checksum_snapshot(backend))
         else:
             self.check_vitamin_a_measurement(db)
             self.check_etnias(backend, db, "fresh")
+            self.check_dispositions(backend, db, "fresh")
         self.check_ocl_namespace(db, "upgrade" if upgrade else "fresh")
         self.create_birth_length_observation(backend, db, person["uuid"], 30.1)
         observations = self.query(db, "SELECT * FROM obs ORDER BY obs_id")
@@ -718,6 +799,7 @@ class Harness:
         require(self.check_birth_length(backend, db, decimal=True) == concept_id, "birth_length_concept_id_changed_on_restart")
         self.check_vitamin_a_measurement(db)
         self.check_etnias(backend, db, "restart")
+        self.check_dispositions(backend, db, "restart")
         self.check_ocl_namespace(db, "restart")
         emit("ocl_transition", "PASSED", scenario="upgrade" if upgrade else "fresh",
              restart_verified=True, prior_checksums_preserved=True, clinical_observations=2,
