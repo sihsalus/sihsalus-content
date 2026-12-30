@@ -8,6 +8,20 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Hospitalización, accesos y edad en CRED (candidata 1.26.1)
+
+- Hospitalización declara los destinos del paciente que exige EMRAPI y sus
+  cinco motivos de egreso (NTS 139). El ingreso a una sala tiene su propio tipo
+  de encuentro, así que guardar un formulario ya no saca a la persona de su
+  sala (#293).
+- `Personal de Emergencia` puede terminar un ingreso. Los roles nuevos
+  `SIHSALUS Hospitalización` y `SIHSALUS Caja` abren las salas y los cobros; no
+  se asignan a ninguna cuenta (#295).
+- Los formularios CRED calculan la edad desde la fecha de nacimiento, piden las
+  semanas de prematuridad para la edad corregida y calculan la pauta Huanca con
+  la tabla de la NTS 238. Se muestran los avisos de altitud en anemia y de
+  suplementos en gestantes (#288).
+
 ### Formularios y permiso de CRED (candidata 1.26.0)
 
 - `Control de Niño Sano` exige `app:hoja.clinica.cred.cursoVida.editar` para
