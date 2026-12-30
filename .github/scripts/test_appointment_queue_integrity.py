@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -143,6 +144,71 @@ class AppointmentSpecialityCatalogTest(unittest.TestCase):
                 self.assertEqual(not errors, valid)
                 if not valid:
                     self.assertTrue(any("1–50 characters" in error for error in errors))
+
+
+class NightlyClosurePropertiesTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        root = Path(self.directory.name)
+        self.properties = root / "globalproperties.xml"
+        self.visit_types = root / "visittypes.csv"
+        shutil.copyfile(VALIDATOR.GLOBAL_PROPERTIES_PATH, self.properties)
+        shutil.copyfile(VALIDATOR.VISIT_TYPES_PATH, self.visit_types)
+
+    def set_property(self, name, value):
+        tree = ET.parse(self.properties)
+        for item in tree.getroot().iter("globalProperty"):
+            if item.findtext("property") == name:
+                item.find("value").text = value
+        tree.write(self.properties, encoding="utf-8")
+
+    def rename_ambulatory_visit_type(self, name):
+        with self.visit_types.open(newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            fieldnames, rows = reader.fieldnames, list(reader)
+        for row in rows:
+            if row["Uuid"] == VALIDATOR.GENERIC_AMBULATORY_VISIT_TYPE_UUID:
+                row["Name"] = name
+        with self.visit_types.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def validate(self):
+        errors = []
+        with mock.patch.object(
+            VALIDATOR, "GLOBAL_PROPERTIES_PATH", self.properties
+        ), mock.patch.object(VALIDATOR, "VISIT_TYPES_PATH", self.visit_types):
+            VALIDATOR.validate_visit_attribute_metadata(errors)
+        return errors
+
+    def test_accepts_the_packaged_nightly_closure(self):
+        self.assertEqual(self.validate(), [])
+
+    def test_only_the_ambulatory_setting_closes_by_itself(self):
+        for value in ("Atención Ambulatoria,Hospitalización", "Emergencia", ""):
+            with self.subTest(value=value):
+                self.set_property("visits.autoCloseVisitType", value)
+                self.assertTrue(
+                    any("'visits.autoCloseVisitType'" in error for error in self.validate())
+                )
+
+    def test_rejects_a_rename_that_leaves_the_property_behind(self):
+        # Core matches the property against VisitType names: after a rename the
+        # nightly task would silently stop closing visits.
+        self.rename_ambulatory_visit_type("Consulta Ambulatoria")
+        self.assertTrue(
+            any("'visits.autoCloseVisitType'" in error for error in self.validate())
+        )
+        self.set_property("visits.autoCloseVisitType", "Consulta Ambulatoria")
+        self.assertEqual(self.validate(), [])
+
+    def test_missed_appointments_require_completing_the_arrived_ones(self):
+        self.set_property("SchedulerMarksComplete", "false")
+        self.assertTrue(
+            any("'SchedulerMarksComplete'" in error for error in self.validate())
+        )
 
 
 if __name__ == "__main__":

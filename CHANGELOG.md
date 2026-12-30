@@ -8,6 +8,18 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Cierre nocturno de consultas ambulatorias (candidata 1.26.2)
+
+- La tarea nativa de cierre de visitas cierra en cada corrida las consultas de
+  `Atención Ambulatoria` que sigan abiertas, también las de SIS sin FUA; el FUA
+  se genera después. Los demás tipos de visita no se cierran solos.
+- Las tareas nativas de Citas pasan a `Completada` las citas pasadas con llegada
+  registrada y a `No asistió` las que no la tienen.
+- El paquete declara qué se cierra, no cuándo. La tarea de visitas viene apagada
+  y las de Citas corren a las 00:00 del servidor: antes de instalar esta versión
+  hay que encender la primera y llevar las tres a las 23:55 de Lima en el
+  planificador de cada servidor. La primera corrida procesa todo lo atrasado.
+
 ### Hospitalización, accesos y edad en CRED (candidata 1.26.1)
 
 - Hospitalización declara los destinos del paciente que exige EMRAPI y sus
