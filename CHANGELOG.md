@@ -21,6 +21,8 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
   semanas de prematuridad para la edad corregida y calculan la pauta Huanca con
   la tabla de la NTS 238. Se muestran los avisos de altitud en anemia y de
   suplementos en gestantes (#288).
+- El permiso de la etiqueta del paciente se declara en el contenido, para que
+  una base nueva no falle al cargar los roles que lo usan.
 
 ### Formularios y permiso de CRED (candidata 1.26.0)
 

@@ -223,6 +223,14 @@ nombre `app:` que introduce una revisión del contenido se declara además en
 del reinicio quede revisada en el diff en lugar de aparecer como un cambio RBAC
 no aprobado.
 
+`App: Can generate a Patient Identity Sticker` lo define el módulo
+`patientdocuments` en su `config.xml`, pero `SIHSALUS Soporte` y
+`Personal de Emergencia` lo usan. Se declara además en
+`privileges_core-demo.csv` para que exista antes de cargar los roles: en una
+base nueva ese módulo puede arrancar después de Initializer, y la carga del rol
+se detenía porque el permiso todavía no existía. Donde ya existe, Initializer lo
+encuentra por nombre y conserva su UUID.
+
 Los UUID de roles nuevos son estables; laboratorio y soporte utilizan los de la
 referencia hospitalaria. Para instalaciones existentes, Initializer primero
 busca por UUID y luego por nombre, conservando el UUID local cuando ya existe
