@@ -8,6 +8,18 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Tamizajes de salud mental y correcciones del diccionario (candidata 1.26.2)
+
+- La fuente OCL principal pasa a `2026-12-31-01`: 107 conceptos nuevos para el SRQ,
+  la lista de habilidades sociales y el tamizaje de violencia, y 304 respuestas.
+  Lo que ya existía se reutiliza; las 95 relaciones de los conceptos repetidos se
+  retiraron antes de publicarse y [no entran al paquete](docs/contracts/ocl-sihsalus-2026-12-31-01-exclusions.json).
+  Ningún formulario usa todavía estos conceptos.
+- El puntaje total de Glasgow se marca crítico con 8 o menos; 15 deja de salir
+  como crítico alto.
+- Unidades corregidas en ocho conceptos: `°C`, `semanas` (dos), `latidos/min`,
+  `meses`, `años`, `partos` y `niños`. No cambian los valores guardados ni los UUID.
+
 ### Cierre nocturno de consultas ambulatorias (candidata 1.26.2)
 
 - La tarea nativa de cierre de visitas cierra en cada corrida las consultas de

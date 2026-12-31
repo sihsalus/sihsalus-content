@@ -546,7 +546,7 @@ ocultación ni se sustituye una respuesta ausente por cero. La regla se aplica
 también al editar; no modifica registros históricos automáticamente.
 
 **Talla al nacer (#391): candidata 1.25.42.** El export publicado institucional
-`sihsalus/2026-10-22-01` declara `allow_decimal:true`, conservando el UUID
+`sihsalus/2026-12-31-01` (desde `2026-10-22-01`) declara `allow_decimal:true`, conservando el UUID
 `bf82beb1-d3b8-400e-8160-90869cad8136`, datatype Numeric y unidad `cm`.
 El formulario conserva su paso de `0.1`; la habilitación corresponde al concepto.
 
