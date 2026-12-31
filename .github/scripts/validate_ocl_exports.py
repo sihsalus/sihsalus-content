@@ -24,16 +24,16 @@ PERSON_ATTRIBUTE_TYPES_PATH = Path(
 )
 FHIR_CONCEPT_SOURCES_PATH = Path("configuration/fhirconceptsources/fhirconceptsources.csv")
 EXPECTED_SIHSALUS_SUBSCRIPTION_URL = (
-    "https://api.gidis-terminology.duckdns.org/orgs/SIHSALUS/sources/sihsalus/2026-12-31-02"
+    "https://api.gidis-terminology.duckdns.org/orgs/SIHSALUS/sources/sihsalus/2026-12-31-03"
 )
 EXPECTED_SIHSALUS_CONCEPTS_EXPORT = (
-    OCL_DIR / "10_SIHSALUS_sihsalus_concepts_2026-12-31-02.zip"
+    OCL_DIR / "10_SIHSALUS_sihsalus_concepts_2026-12-31-03.zip"
 )
 EXPECTED_SIHSALUS_MAPPINGS_EXPORT = (
-    OCL_DIR / "60_SIHSALUS_sihsalus_mappings_2026-12-31-02.zip"
+    OCL_DIR / "60_SIHSALUS_sihsalus_mappings_2026-12-31-03.zip"
 )
 EXPECTED_SIHSALUS_CANONICAL_SHA256 = (
-    "1f026b4e3d59c2b8f81c59e17badfc2662815c111d140bccef0f830bf64b5a79"
+    "ff5f2349aa0364c654fcccaa744588a03dca156432968f62512e23d40532ac2d"
 )
 ETNIAS_VERSION = "2026-10-21-01"
 ETNIAS_CONCEPTS_EXPORT = OCL_DIR / f"07_SIHSALUS_etnias_concepts_{ETNIAS_VERSION}.zip"

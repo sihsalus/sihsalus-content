@@ -97,7 +97,7 @@ references must survive restart.
 The candidate uses the institutional loading namespace and 34 official published
 exports from all 18 sources. The releases `2026-10-22-01` explicitly restore the
 2,862 weights absent from the first institutional import; the main `sihsalus`
-source has since moved to `2026-12-31-02` and `laboratorio` to `2026-12-31-01`. Etnias keeps
+source has since moved to `2026-12-31-03` and `laboratorio` to `2026-12-31-01`. Etnias keeps
 `2026-10-21-01` and its 62 explicit weights; anatomy uses the published snapshot
 `2026-10-16-1` without clinical changes. See the
 [transition audit](../../../docs/audits/2026-10-16-ocl-institutional-transition.md).
