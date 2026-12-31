@@ -7,6 +7,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -196,7 +197,7 @@ class HarnessContracts(unittest.TestCase):
             (baseline / "ocl" / path.name).write_bytes(path.read_bytes())
         items, sources = harness.Harness.ocl_item_contract(configuration, baseline)
         historical = [(kind, url) for kind, url in items if urlsplit(url).netloc == "api.openconceptlab.org"]
-        self.assertEqual(len(items), 32551 + 20610)
+        self.assertEqual(len(items), harness.CATALOG_CONCEPTS + harness.CATALOG_MAPPINGS)
         self.assertEqual(len(sources), 18)
         self.assertEqual(len(historical), 62 + 122)
         self.assertTrue(all("/sources/etnias/" in url for _, url in historical))
@@ -382,6 +383,44 @@ class HarnessContracts(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(HarnessFailure, "^" + reason + "$"):
                 self.runtime.check_dispositions("owned", "db", "restart")
 
+    def test_sihsalus_release_is_stored_as_published(self):
+        def concept(identifier, datatype="Coded", **extras):
+            return {"external_id": identifier, "url": "/" + identifier + "/", "concept_class": "Question",
+                    "datatype": datatype, "extras": extras}
+
+        def mapping(identifier, **values):
+            return {"external_id": identifier, "map_type": "Q-AND-A", "retired": False, "sort_weight": 2,
+                    "from_concept_url": "/new/", "to_concept_url": "/old/", **values}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.runtime.baseline_config, self.runtime.candidate_config = root / "before", root / "after"
+
+            def write(configuration, concepts, mappings):
+                (configuration / "ocl").mkdir(parents=True, exist_ok=True)
+                for kind, records in (("concepts", concepts), ("mappings", mappings)):
+                    with zipfile.ZipFile(configuration / "ocl" / f"1_SIHSALUS_sihsalus_{kind}_1.zip", "w") as archive:
+                        archive.writestr("export.json", json.dumps({kind: records}))
+            old = [concept("old", "None"), concept("coma", "Numeric", units="puntos", hi_critical=15, low_critical=3)]
+            corrected = [old[0], concept("coma", "Numeric", units="puntos", low_critical=8)]
+            write(self.runtime.baseline_config, old, [mapping("kept")])
+            write(self.runtime.candidate_config, corrected + [concept("new")], [mapping("kept"), mapping("answer")])
+            stored = [["9\tnew\t2\t7\t0\t0\tQuestion\tCoded"], ["5\tanswer\t9\t1\tNULL\t2\tnew\told"],
+                      ["coma\tpuntos\t8\tNULL"]]
+            self.runtime.query = Mock(side_effect=stored)
+            with patch.object(harness, "emit") as emit:
+                additions = self.runtime.check_sihsalus_release("db", "upgrade")
+            self.assertEqual(additions, {"concepts": ("9\tnew\t2\t7\t0\t0",),
+                                         "answers": ("5\tanswer\t9\t1\tNULL\t2",)})
+            self.assertEqual(emit.call_args.kwargs, {"phase": "upgrade", "concepts": 1, "answers": 1, "corrected": 1})
+            for index, wrong, reason in ((0, [], "concepts"), (1, [stored[1][0].replace("\t2\tnew", "\t3\tnew")], "answers"),
+                                         (2, ["coma\tpuntos\t8\t15"], "numeric")):
+                self.runtime.query = Mock(side_effect=[*stored[:index], wrong, *stored[index + 1:]])
+                with self.subTest(reason), self.assertRaisesRegex(HarnessFailure, reason + "_not_stored_as_published"):
+                    self.runtime.check_sihsalus_release("db", "upgrade")
+            write(self.runtime.candidate_config, corrected[1:], [mapping("kept")])
+            with self.assertRaisesRegex(HarnessFailure, "sihsalus_release_drops_records"):
+                self.runtime.check_sihsalus_release("db", "upgrade")
+
     def test_reviewed_additions_cannot_replace_old_ids_uuids_or_other_tables(self):
         baseline = {key: ("1\told-uuid\tunchanged",) for key in harness.TERMINOLOGY_TABLES}
         additions = {"mappings": ("2\tnew-uuid\tnew",)}
@@ -442,6 +481,7 @@ class HarnessContracts(unittest.TestCase):
         runtime.check_vitamin_a_measurement = Mock(return_value=vitamin_a)
         runtime.check_etnias = Mock(return_value={})
         runtime.check_dispositions = Mock(return_value={})
+        runtime.check_sihsalus_release = Mock(return_value={})
         runtime.request = Mock(return_value=(201, {"uuid": "10000000-0000-4000-8000-000000000001"}))
         runtime.create_birth_length_observation = Mock(return_value=["original observation"])
         runtime.query = Mock(return_value=["original observation", "second observation"])
@@ -522,9 +562,9 @@ class HarnessContracts(unittest.TestCase):
         with patch.object(harness, "emit"):
             runtime.ocl_transition_run(upgrade=True)
         runtime.expected_vitamin_a_insertion.assert_not_called()
-        # This baseline already has the ethnicity references: only the dispositions are new.
+        # This baseline already has the ethnicity references: only the dispositions and the release are new.
         self.assertEqual([call.args[2] for call in runtime.expected_insertions.call_args_list],
-                         [harness.DISPOSITION_TABLES])
+                         [harness.DISPOSITION_TABLES, harness.RELEASE_TABLES])
 
     def test_terminology_drift_reports_only_fixed_columns_and_counts_without_accepting_changes(self):
         before = {key: () for key in harness.TERMINOLOGY_TABLES}

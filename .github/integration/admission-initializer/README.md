@@ -95,8 +95,9 @@ references must survive restart.
 ### Current-runtime catalog compatibility
 
 The candidate uses the institutional loading namespace and 34 official published
-exports from all 18 sources. Six releases `2026-10-22-01` explicitly restore the
-2,862 weights absent from the first institutional import. Etnias keeps
+exports from all 18 sources. The releases `2026-10-22-01` explicitly restore the
+2,862 weights absent from the first institutional import; the main `sihsalus`
+source has since moved to `2026-12-31-01`. Etnias keeps
 `2026-10-21-01` and its 62 explicit weights; anatomy uses the published snapshot
 `2026-10-16-1` without clinical changes. See the
 [transition audit](../../../docs/audits/2026-10-16-ocl-institutional-transition.md).
@@ -126,7 +127,9 @@ new active Question/Numeric concept with UI, minimum zero and no decimals, and t
 rows of `configuration/concepts/inpatient_disposition_concepts.csv` with exactly
 the answers, members and EMRAPI codes that the file declares. Etnias adds exactly
 58 validated MINSA reference maps, 58 terms and one source, preserving every
-baseline row and primary key. Both scenarios check all etnia name identities and
+baseline row and primary key. The main source adds exactly the concepts and
+answers of its candidate export that the baseline export lacks, and the units and
+critical limits that it corrects must reach `concept_numeric`. Both scenarios check all etnia name identities and
 native searches by code/synonym, including unknown codes; restart repeats the
 checks. No other graph change is accepted. See the
 [etnia contract](../../../docs/contracts/etnias-minsa.md).

@@ -89,6 +89,10 @@ TERMINOLOGY_TABLES = {
     "sources": ("concept_reference_source", "concept_source_id,uuid,name,retired"),
 }
 VITAMIN_A_DOSE_UUID = "9c0b51ef-0d4c-49a3-bdbb-2ee7083fe778"
+CATALOG_CONCEPTS, CATALOG_MAPPINGS = 32658, 20914
+RELEASE_TABLES = ("concepts", "answers")
+# Attributes of a numeric concept in OCL that OpenMRS stores with the same name.
+NUMERIC_ATTRIBUTES = ("units", "low_critical", "hi_critical")
 ETHNICITY_VERSION = "2026-10-21-01"
 ETHNICITY_TABLES = ("mappings", "terms", "sources")
 DISPOSITION_CONCEPTS_FILE = "concepts/inpatient_disposition_concepts.csv"
@@ -432,7 +436,7 @@ class Harness:
                     key = (kind, url)
                     require(key not in expected, "ocl_transition_duplicate_item")
                     expected[key] = (identifier, version_url)
-        require(len(sources) == 18 and len(expected) == 32551 + 20610, "ocl_transition_catalog_size_changed")
+        require(len(sources) == 18 and len(expected) == CATALOG_CONCEPTS + CATALOG_MAPPINGS, "ocl_transition_catalog_size_changed")
         return expected, sources
 
     def check_ocl_namespace(self, db, phase):
@@ -458,7 +462,7 @@ class Harness:
                     and record[2] in {"0", "1", "2", "3", "6"} and record[3] == "0",
                     "ocl_transition_item_not_successfully_loaded")
         emit("ocl_namespace", "PASSED", phase=phase, sources=len(self.ocl_sources),
-             concepts=32551, mappings=20610)
+             concepts=CATALOG_CONCEPTS, mappings=CATALOG_MAPPINGS)
 
     def checksum_snapshot(self, backend):
         target = self.directory / ("checksums-" + uuid.uuid4().hex)
@@ -559,6 +563,64 @@ class Harness:
         require(all(row[0] != fields[0] for row in previous), "vitamin_a_existing_concept_id_reused")
         return {**baseline, "concepts": tuple(sorted((*baseline["concepts"], concept),
                                                      key=lambda row: int(row.split("\t")[0])))}
+
+    def check_sihsalus_release(self, db, phase):
+        """What the candidate export adds to or corrects in the baseline export is stored as published."""
+        exports = []
+        for configuration in (self.baseline_config, self.candidate_config):
+            records = {}
+            for kind in ("concepts", "mappings"):
+                paths = list((configuration / "ocl").glob(f"*_SIHSALUS_sihsalus_{kind}_*.zip"))
+                require(len(paths) == 1, "sihsalus_release_missing_or_duplicated")
+                with zipfile.ZipFile(paths[0]) as archive:
+                    records[kind] = {item["external_id"]: item
+                                     for item in json.loads(archive.read("export.json"))[kind]}
+            exports.append(records)
+        before, after = exports
+        require(all(before[kind].keys() <= after[kind].keys() for kind in before), "sihsalus_release_drops_records")
+        concepts, mappings = ({key: item for key, item in after[kind].items() if key not in before[kind]}
+                              for kind in ("concepts", "mappings"))
+        require(all(item["map_type"] == "Q-AND-A" and not item["retired"] for item in mappings.values()),
+                "sihsalus_release_addition_not_supported")
+        identifiers = {item["url"]: key for key, item in after["concepts"].items()}
+        corrected = {key: item["extras"] for key, item in after["concepts"].items()
+                     if item["datatype"] == "Numeric" and key in before["concepts"]
+                     and any(item["extras"].get(name) != before["concepts"][key]["extras"].get(name)
+                             for name in NUMERIC_ATTRIBUTES)}
+
+        def rows(key, extra, joins, declared):
+            columns = ["x." + column for column in TERMINOLOGY_TABLES[key][1].split(",")]
+            return [row.split("\t") for row in self.query(db, "SELECT " + ",".join(columns) + "," + extra
+                + " FROM " + TERMINOLOGY_TABLES[key][0] + " x " + joins + " WHERE x.uuid IN ("
+                + ",".join(map(sql_string, declared)) + ") ORDER BY " + columns[0])] if declared else []
+
+        stored = {
+            "concepts": rows("concepts", "k.name,d.name",
+                             "JOIN concept_class k ON k.concept_class_id=x.class_id "
+                             "JOIN concept_datatype d ON d.concept_datatype_id=x.datatype_id", concepts),
+            "answers": rows("answers", "q.uuid,a.uuid",
+                            "JOIN concept q ON q.concept_id=x.concept_id "
+                            "JOIN concept a ON a.concept_id=x.answer_concept", mappings),
+        }
+        require(sorted((row[1], row[5], row[6], row[7]) for row in stored["concepts"])
+                == sorted((key, "0", item["concept_class"], item["datatype"].replace("None", "N/A"))
+                          for key, item in concepts.items()), "sihsalus_release_concepts_not_stored_as_published")
+        require(sorted((row[1], row[6], row[7], float(row[5])) for row in stored["answers"])
+                == sorted((key, identifiers[item["from_concept_url"]], identifiers[item["to_concept_url"]],
+                           float(item["sort_weight"])) for key, item in mappings.items()),
+                "sihsalus_release_answers_not_stored_as_published")
+        numeric = [row.split("\t") for row in self.query(db, "SELECT c.uuid,n." + ",n.".join(NUMERIC_ATTRIBUTES)
+            + " FROM concept_numeric n JOIN concept c ON c.concept_id=n.concept_id WHERE c.uuid IN ("
+            + ",".join(map(sql_string, corrected)) + ")")] if corrected else []
+
+        def limits(values):
+            return tuple(None if value in (None, "NULL") else float(value) for value in values)
+        require({row[0]: (row[1], limits(row[2:])) for row in numeric}
+                == {key: (extras.get("units"), limits(extras.get(name) for name in NUMERIC_ATTRIBUTES[1:]))
+                    for key, extras in corrected.items()}, "sihsalus_release_numeric_not_stored_as_published")
+        emit("sihsalus_release", "PASSED", phase=phase, concepts=len(concepts), answers=len(mappings),
+             corrected=len(corrected))
+        return {key: tuple("\t".join(row[:6]) for row in values) for key, values in stored.items()}
 
     def etnias_contract(self):
         exports = []
@@ -787,12 +849,15 @@ class Harness:
                 self.check_etnias(backend, db, "upgrade")
             identities = self.expected_insertions(
                 identities, self.check_dispositions(backend, db, "upgrade"), DISPOSITION_TABLES)
+            identities = self.expected_insertions(
+                identities, self.check_sihsalus_release(db, "upgrade"), RELEASE_TABLES)
             self.assert_terminology_identity(db, identities, "upgrade")
             self.check_retained_checksums(checksums, self.checksum_snapshot(backend))
         else:
             self.check_vitamin_a_measurement(db)
             self.check_etnias(backend, db, "fresh")
             self.check_dispositions(backend, db, "fresh")
+            self.check_sihsalus_release(db, "fresh")
         self.check_ocl_namespace(db, "upgrade" if upgrade else "fresh")
         self.create_birth_length_observation(backend, db, person["uuid"], 30.1)
         observations = self.query(db, "SELECT * FROM obs ORDER BY obs_id")
