@@ -19,7 +19,7 @@ class LaboratoryCaptureValidationTest(unittest.TestCase):
         self.records = [
             (Path("laboratory.zip"), "laboratorio", {
                 "id": code, "external_id": uuid, "datatype": datatype, "retired": False,
-                "extras": {"Units": "mg/24h"} if code == "5400" else {},
+                "extras": {"units": "mg/24h"} if code == "5400" else {},
             })
             for code, uuid, datatype in (
                 ("5282", "6576cf12-ca50-4234-be46-ac74a4e7814d", "Coded"),
@@ -77,22 +77,12 @@ class LaboratoryCaptureValidationTest(unittest.TestCase):
         }))
         self.assertIn("found 2", self.errors(self.records)[0])
 
-    def test_accepts_lowercase_legacy_or_matching_unit_keys(self):
-        for extras in ({"units": "mg/24h"}, {"Units": "mg/24h"},
-                       {"units": "mg/24h", "Units": "mg/24h"}):
-            with self.subTest(extras=extras):
-                self.records[3][2]["extras"] = extras
-                self.assertEqual(self.errors(self.records), [])
-
-    def test_rejects_missing_changed_or_conflicting_declared_units(self):
-        for extras in ({}, None, [], "mg/24h", {"units": None}, {"Units": ""},
-                       {"units": "mg/kg/24h"}, {"Units": "mg/kg/24h"},
-                       {"units": "mg/24h", "Units": "mg/kg/24h"},
-                       {"units": "mg/kg/24h", "Units": "mg/24h"}):
+    def test_rejects_missing_changed_or_misnamed_declared_units(self):
+        for extras in ({}, None, [], "mg/24h", {"units": None}, {"units": "mg/kg/24h"}, {"Units": "mg/24h"}):
             with self.subTest(extras=extras):
                 self.records[3][2]["extras"] = extras
                 self.assertEqual(len(self.errors(self.records)), 1)
-                self.assertIn("declare mg/24h consistently", self.errors(self.records)[0])
+                self.assertIn("must declare mg/24h in units", self.errors(self.records)[0])
 
 
 if __name__ == "__main__":

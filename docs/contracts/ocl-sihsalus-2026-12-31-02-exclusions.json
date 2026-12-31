@@ -5,9 +5,9 @@
     "owner_type": "Organization",
     "url": "/orgs/SIHSALUS/sources/sihsalus/"
   },
-  "version": "2026-12-31-01",
+  "version": "2026-12-31-02",
   "reason": "Answers of unpublished duplicate concepts, retired before their first release; no installed database holds them.",
-  "official_export_sha256": "7baf7bece7323ed71a4f65f651141d4ff1130a3d0a46a261aff8b156332b09b6",
+  "official_export_sha256": "7e72f69fccb52ea4b78309111025be3f098136bb4c13602e1ad1f6e862c087bf",
   "concepts": [],
   "mappings": [
     {

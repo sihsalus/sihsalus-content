@@ -383,7 +383,7 @@ class HarnessContracts(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(HarnessFailure, "^" + reason + "$"):
                 self.runtime.check_dispositions("owned", "db", "restart")
 
-    def test_sihsalus_release_is_stored_as_published(self):
+    def test_ocl_releases_are_stored_as_published(self):
         def concept(identifier, datatype="Coded", **extras):
             return {"external_id": identifier, "url": "/" + identifier + "/", "concept_class": "Question",
                     "datatype": datatype, "extras": extras}
@@ -398,28 +398,30 @@ class HarnessContracts(unittest.TestCase):
             def write(configuration, concepts, mappings):
                 (configuration / "ocl").mkdir(parents=True, exist_ok=True)
                 for kind, records in (("concepts", concepts), ("mappings", mappings)):
-                    with zipfile.ZipFile(configuration / "ocl" / f"1_SIHSALUS_sihsalus_{kind}_1.zip", "w") as archive:
-                        archive.writestr("export.json", json.dumps({kind: records}))
+                    for source in harness.RELEASE_SOURCES:
+                        path = configuration / "ocl" / f"1_SIHSALUS_{source}_{kind}_1.zip"
+                        with zipfile.ZipFile(path, "w") as archive:
+                            archive.writestr("export.json", json.dumps({kind: records if source == "sihsalus" else []}))
             old = [concept("old", "None"), concept("coma", "Numeric", units="puntos", hi_critical=15, low_critical=3)]
-            corrected = [old[0], concept("coma", "Numeric", units="puntos", low_critical=8)]
+            corrected = [old[0], concept("coma", "Numeric", hi_absolute=15, low_critical=8)]
             write(self.runtime.baseline_config, old, [mapping("kept")])
             write(self.runtime.candidate_config, corrected + [concept("new")], [mapping("kept"), mapping("answer")])
             stored = [["9\tnew\t2\t7\t0\t0\tQuestion\tCoded"], ["5\tanswer\t9\t1\tNULL\t2\tnew\told"],
-                      ["coma\tpuntos\t8\tNULL"]]
+                      ["coma\tNULL\tNULL\t8\tNULL\t15"]]
             self.runtime.query = Mock(side_effect=stored)
             with patch.object(harness, "emit") as emit:
-                additions = self.runtime.check_sihsalus_release("db", "upgrade")
+                additions = self.runtime.check_ocl_releases("db", "upgrade")
             self.assertEqual(additions, {"concepts": ("9\tnew\t2\t7\t0\t0",),
                                          "answers": ("5\tanswer\t9\t1\tNULL\t2",)})
             self.assertEqual(emit.call_args.kwargs, {"phase": "upgrade", "concepts": 1, "answers": 1, "corrected": 1})
             for index, wrong, reason in ((0, [], "concepts"), (1, [stored[1][0].replace("\t2\tnew", "\t3\tnew")], "answers"),
-                                         (2, ["coma\tpuntos\t8\t15"], "numeric")):
+                                         (2, ["coma\tNULL\tNULL\t8\tNULL\tNULL"], "numeric")):
                 self.runtime.query = Mock(side_effect=[*stored[:index], wrong, *stored[index + 1:]])
                 with self.subTest(reason), self.assertRaisesRegex(HarnessFailure, reason + "_not_stored_as_published"):
-                    self.runtime.check_sihsalus_release("db", "upgrade")
+                    self.runtime.check_ocl_releases("db", "upgrade")
             write(self.runtime.candidate_config, corrected[1:], [mapping("kept")])
-            with self.assertRaisesRegex(HarnessFailure, "sihsalus_release_drops_records"):
-                self.runtime.check_sihsalus_release("db", "upgrade")
+            with self.assertRaisesRegex(HarnessFailure, "ocl_release_drops_records"):
+                self.runtime.check_ocl_releases("db", "upgrade")
 
     def test_reviewed_additions_cannot_replace_old_ids_uuids_or_other_tables(self):
         baseline = {key: ("1\told-uuid\tunchanged",) for key in harness.TERMINOLOGY_TABLES}
@@ -481,7 +483,7 @@ class HarnessContracts(unittest.TestCase):
         runtime.check_vitamin_a_measurement = Mock(return_value=vitamin_a)
         runtime.check_etnias = Mock(return_value={})
         runtime.check_dispositions = Mock(return_value={})
-        runtime.check_sihsalus_release = Mock(return_value={})
+        runtime.check_ocl_releases = Mock(return_value={})
         runtime.request = Mock(return_value=(201, {"uuid": "10000000-0000-4000-8000-000000000001"}))
         runtime.create_birth_length_observation = Mock(return_value=["original observation"])
         runtime.query = Mock(return_value=["original observation", "second observation"])

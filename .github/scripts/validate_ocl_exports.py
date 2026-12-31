@@ -24,16 +24,16 @@ PERSON_ATTRIBUTE_TYPES_PATH = Path(
 )
 FHIR_CONCEPT_SOURCES_PATH = Path("configuration/fhirconceptsources/fhirconceptsources.csv")
 EXPECTED_SIHSALUS_SUBSCRIPTION_URL = (
-    "https://api.gidis-terminology.duckdns.org/orgs/SIHSALUS/sources/sihsalus/2026-12-31-01"
+    "https://api.gidis-terminology.duckdns.org/orgs/SIHSALUS/sources/sihsalus/2026-12-31-02"
 )
 EXPECTED_SIHSALUS_CONCEPTS_EXPORT = (
-    OCL_DIR / "10_SIHSALUS_sihsalus_concepts_2026-12-31-01.zip"
+    OCL_DIR / "10_SIHSALUS_sihsalus_concepts_2026-12-31-02.zip"
 )
 EXPECTED_SIHSALUS_MAPPINGS_EXPORT = (
-    OCL_DIR / "60_SIHSALUS_sihsalus_mappings_2026-12-31-01.zip"
+    OCL_DIR / "60_SIHSALUS_sihsalus_mappings_2026-12-31-02.zip"
 )
 EXPECTED_SIHSALUS_CANONICAL_SHA256 = (
-    "886067788e45e94f1fffd7c71f40cd99eb6a492c840c7138e4e2690a699cf57d"
+    "1f026b4e3d59c2b8f81c59e17badfc2662815c111d140bccef0f830bf64b5a79"
 )
 ETNIAS_VERSION = "2026-10-21-01"
 ETNIAS_CONCEPTS_EXPORT = OCL_DIR / f"07_SIHSALUS_etnias_concepts_{ETNIAS_VERSION}.zip"
@@ -271,6 +271,21 @@ DURATION_UNIT_MEMBERS = [
 ]
 
 
+# The attributes of a numeric concept that the OpenMRS importer reads. It ignores any other spelling.
+NUMERIC_ATTRIBUTES = {
+    "units", "allow_decimal", "low_absolute", "low_critical", "low_normal", "hi_normal", "hi_critical", "hi_absolute",
+}
+
+
+def validate_numeric_attributes(path, concept, errors):
+    if concept.get("datatype") != "Numeric":
+        return
+    for key in concept.get("extras") or {}:
+        attribute = re.sub(r"[\s-]+", "_", key.strip().lower())
+        if attribute in NUMERIC_ATTRIBUTES and key != attribute:
+            errors.append(f"{path}: concept {concept.get('id')} declares {key!r}; OpenMRS only reads {attribute!r}")
+
+
 def validate_released_export(path, export, errors):
     if export.get("released") is not True or export.get("version") in (None, "", "HEAD"):
         errors.append(f"{path}: only published, versioned OCL exports may be packaged")
@@ -287,6 +302,7 @@ def main():
     concept_records = []
     mapping_records = []
     exports_by_path = {}
+    name_owners = {}
 
     for zip_path in sorted(OCL_DIR.glob("*.zip")):
         with zipfile.ZipFile(zip_path) as archive:
@@ -326,6 +342,7 @@ def main():
 
         for concept in export.get("concepts", []):
             checked += 1
+            validate_numeric_attributes(zip_path, concept, errors)
             names_by_external_id = defaultdict(list)
 
             for name in concept.get("names", []):
@@ -335,6 +352,12 @@ def main():
                 external_id = (name.get("external_id") or "").strip()
                 if external_id:
                     names_by_external_id[external_id].append(name)
+                    owner = name_owners.setdefault(external_id, concept.get("url"))
+                    if owner != concept.get("url"):
+                        errors.append(
+                            f"{zip_path}: concept {concept.get('id')} reuses the name external_id "
+                            f"{external_id} of {owner}"
+                        )
 
             for external_id, names in names_by_external_id.items():
                 if len(names) < 2:
@@ -506,12 +529,9 @@ def validate_laboratory_capture(concept_records, errors):
                 or concept.get("datatype") != datatype):
             errors.append(f"laboratorio:{code}: must preserve active UUID {uuid} with datatype {datatype}")
         if code == "5400":
-            extras = concept.get("extras") or {}
-            # Accept the legacy spelling only for declared magnitude; Units does not
-            # demonstrate that OpenMRS persisted units. Conflicting spellings fail.
-            units = [extras[key] for key in ("units", "Units") if key in extras] if isinstance(extras, dict) else []
-            if not units or any(unit != "mg/24h" for unit in units):
-                errors.append(f"laboratorio:{code}: {uuid} must declare mg/24h consistently in units/Units")
+            extras = concept.get("extras")
+            if not isinstance(extras, dict) or extras.get("units") != "mg/24h":
+                errors.append(f"laboratorio:{code}: {uuid} must declare mg/24h in units")
 
 
 def validate_split_export(exports_by_path, errors, source, concepts_path, mappings_path, canonical_sha256):
