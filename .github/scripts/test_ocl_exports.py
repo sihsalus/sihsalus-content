@@ -41,6 +41,19 @@ class PublishedOclExportTest(unittest.TestCase):
                 VALIDATOR.validate_released_export(Path("draft.zip"), export, errors)
                 self.assertTrue(errors)
 
+    def test_numeric_limits_and_units_use_the_names_that_openmrs_reads(self):
+        for key, valid in (("units", True), ("hi_absolute", True), ("curation_note", True), ("Units", False),
+                           ("Hi Absolute", False), ("low-critical", False), ("Allow Decimal", False)):
+            with self.subTest(key=key):
+                errors = []
+                VALIDATOR.validate_numeric_attributes(
+                    Path("lab.zip"), {"id": "1", "datatype": "Numeric", "extras": {key: 1}}, errors)
+                self.assertEqual(not errors, valid)
+        errors = []
+        VALIDATOR.validate_numeric_attributes(
+            Path("lab.zip"), {"id": "1", "datatype": "Text", "extras": {"Units": "x"}}, errors)
+        self.assertEqual(errors, [])
+
     def test_neighborhood_identities_cannot_return_in_the_main_source_even_retired(self):
         concepts = {concept["id"]: concept for concept in self.exports[
             VALIDATOR.EXPECTED_SIHSALUS_CONCEPTS_EXPORT]["concepts"]}

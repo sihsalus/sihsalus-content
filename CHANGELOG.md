@@ -10,15 +10,23 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Tamizajes de salud mental y correcciones del diccionario (candidata 1.26.2)
 
-- La fuente OCL principal pasa a `2026-12-31-01`: 107 conceptos nuevos para el SRQ,
+- La fuente OCL principal pasa a `2026-12-31-02`: 107 conceptos nuevos para el SRQ,
   la lista de habilidades sociales y el tamizaje de violencia, y 304 respuestas.
   Lo que ya existía se reutiliza; las 95 relaciones de los conceptos repetidos se
-  retiraron antes de publicarse y [no entran al paquete](docs/contracts/ocl-sihsalus-2026-12-31-01-exclusions.json).
+  retiraron antes de publicarse y [no entran al paquete](docs/contracts/ocl-sihsalus-2026-12-31-02-exclusions.json).
   Ningún formulario usa todavía estos conceptos.
 - El puntaje total de Glasgow se marca crítico con 8 o menos; 15 deja de salir
   como crítico alto.
 - Unidades corregidas en ocho conceptos: `°C`, `semanas` (dos), `latidos/min`,
   `meses`, `años`, `partos` y `niños`. No cambian los valores guardados ni los UUID.
+- 23 análisis de `laboratorio/2026-12-31-01` y otros 18 conceptos numéricos
+  declaraban su unidad o sus límites con un nombre que OpenMRS no lee (`Units`,
+  `Hi Absolute`). Ahora se cargan, y el validador rechaza esos nombres. Las
+  transaminasas quedan en `U/L`.
+- Los límites absolutos solo frenan lo imposible: edad gestacional por FUM de 0 a 50
+  semanas, recién nacido de mayor peso hasta 10 000 g y dosis previas de antitetánica
+  sin tope. Los formularios conservan sus propios límites.
+- Otras siete unidades pasan del inglés al español.
 
 ### Cierre nocturno de consultas ambulatorias (candidata 1.26.2)
 

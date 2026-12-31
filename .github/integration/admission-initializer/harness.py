@@ -91,8 +91,9 @@ TERMINOLOGY_TABLES = {
 VITAMIN_A_DOSE_UUID = "9c0b51ef-0d4c-49a3-bdbb-2ee7083fe778"
 CATALOG_CONCEPTS, CATALOG_MAPPINGS = 32658, 20914
 RELEASE_TABLES = ("concepts", "answers")
+RELEASE_SOURCES = ("sihsalus", "laboratorio")
 # Attributes of a numeric concept in OCL that OpenMRS stores with the same name.
-NUMERIC_ATTRIBUTES = ("units", "low_critical", "hi_critical")
+NUMERIC_ATTRIBUTES = ("units", "low_absolute", "low_critical", "hi_critical", "hi_absolute")
 ETHNICITY_VERSION = "2026-10-21-01"
 ETHNICITY_TABLES = ("mappings", "terms", "sources")
 DISPOSITION_CONCEPTS_FILE = "concepts/inpatient_disposition_concepts.csv"
@@ -564,24 +565,26 @@ class Harness:
         return {**baseline, "concepts": tuple(sorted((*baseline["concepts"], concept),
                                                      key=lambda row: int(row.split("\t")[0])))}
 
-    def check_sihsalus_release(self, db, phase):
-        """What the candidate export adds to or corrects in the baseline export is stored as published."""
+    def check_ocl_releases(self, db, phase):
+        """What the candidate exports add to or correct in the baseline exports is stored as published."""
         exports = []
         for configuration in (self.baseline_config, self.candidate_config):
             records = {}
             for kind in ("concepts", "mappings"):
-                paths = list((configuration / "ocl").glob(f"*_SIHSALUS_sihsalus_{kind}_*.zip"))
-                require(len(paths) == 1, "sihsalus_release_missing_or_duplicated")
-                with zipfile.ZipFile(paths[0]) as archive:
-                    records[kind] = {item["external_id"]: item
-                                     for item in json.loads(archive.read("export.json"))[kind]}
+                records[kind] = {}
+                for source in RELEASE_SOURCES:
+                    paths = list((configuration / "ocl").glob(f"*_SIHSALUS_{source}_{kind}_*.zip"))
+                    require(len(paths) == 1, "ocl_release_missing_or_duplicated")
+                    with zipfile.ZipFile(paths[0]) as archive:
+                        records[kind].update((item["external_id"], item)
+                                             for item in json.loads(archive.read("export.json"))[kind])
             exports.append(records)
         before, after = exports
-        require(all(before[kind].keys() <= after[kind].keys() for kind in before), "sihsalus_release_drops_records")
+        require(all(before[kind].keys() <= after[kind].keys() for kind in before), "ocl_release_drops_records")
         concepts, mappings = ({key: item for key, item in after[kind].items() if key not in before[kind]}
                               for kind in ("concepts", "mappings"))
         require(all(item["map_type"] == "Q-AND-A" and not item["retired"] for item in mappings.values()),
-                "sihsalus_release_addition_not_supported")
+                "ocl_release_addition_not_supported")
         identifiers = {item["url"]: key for key, item in after["concepts"].items()}
         corrected = {key: item["extras"] for key, item in after["concepts"].items()
                      if item["datatype"] == "Numeric" and key in before["concepts"]
@@ -604,21 +607,21 @@ class Harness:
         }
         require(sorted((row[1], row[5], row[6], row[7]) for row in stored["concepts"])
                 == sorted((key, "0", item["concept_class"], item["datatype"].replace("None", "N/A"))
-                          for key, item in concepts.items()), "sihsalus_release_concepts_not_stored_as_published")
+                          for key, item in concepts.items()), "ocl_release_concepts_not_stored_as_published")
         require(sorted((row[1], row[6], row[7], float(row[5])) for row in stored["answers"])
                 == sorted((key, identifiers[item["from_concept_url"]], identifiers[item["to_concept_url"]],
                            float(item["sort_weight"])) for key, item in mappings.items()),
-                "sihsalus_release_answers_not_stored_as_published")
+                "ocl_release_answers_not_stored_as_published")
         numeric = [row.split("\t") for row in self.query(db, "SELECT c.uuid,n." + ",n.".join(NUMERIC_ATTRIBUTES)
             + " FROM concept_numeric n JOIN concept c ON c.concept_id=n.concept_id WHERE c.uuid IN ("
             + ",".join(map(sql_string, corrected)) + ")")] if corrected else []
 
         def limits(values):
             return tuple(None if value in (None, "NULL") else float(value) for value in values)
-        require({row[0]: (row[1], limits(row[2:])) for row in numeric}
+        require({row[0]: (None if row[1] == "NULL" else row[1], limits(row[2:])) for row in numeric}
                 == {key: (extras.get("units"), limits(extras.get(name) for name in NUMERIC_ATTRIBUTES[1:]))
-                    for key, extras in corrected.items()}, "sihsalus_release_numeric_not_stored_as_published")
-        emit("sihsalus_release", "PASSED", phase=phase, concepts=len(concepts), answers=len(mappings),
+                    for key, extras in corrected.items()}, "ocl_release_numeric_not_stored_as_published")
+        emit("ocl_release", "PASSED", phase=phase, concepts=len(concepts), answers=len(mappings),
              corrected=len(corrected))
         return {key: tuple("\t".join(row[:6]) for row in values) for key, values in stored.items()}
 
@@ -850,14 +853,14 @@ class Harness:
             identities = self.expected_insertions(
                 identities, self.check_dispositions(backend, db, "upgrade"), DISPOSITION_TABLES)
             identities = self.expected_insertions(
-                identities, self.check_sihsalus_release(db, "upgrade"), RELEASE_TABLES)
+                identities, self.check_ocl_releases(db, "upgrade"), RELEASE_TABLES)
             self.assert_terminology_identity(db, identities, "upgrade")
             self.check_retained_checksums(checksums, self.checksum_snapshot(backend))
         else:
             self.check_vitamin_a_measurement(db)
             self.check_etnias(backend, db, "fresh")
             self.check_dispositions(backend, db, "fresh")
-            self.check_sihsalus_release(db, "fresh")
+            self.check_ocl_releases(db, "fresh")
         self.check_ocl_namespace(db, "upgrade" if upgrade else "fresh")
         self.create_birth_length_observation(backend, db, person["uuid"], 30.1)
         observations = self.query(db, "SELECT * FROM obs ORDER BY obs_id")
