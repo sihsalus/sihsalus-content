@@ -791,9 +791,28 @@ def validate_visit_attribute_metadata(errors):
             (value_element.text or "").strip() if value_element is not None else ""
         )
 
+    # Core closes open visits by VisitType name, so the property must carry the
+    # packaged name of the ambulatory setting and nothing else: inpatient and
+    # emergency visits are never closed by the nightly task.
+    ambulatory_names = [
+        row["Name"]
+        for row in read_csv(VISIT_TYPES_PATH)
+        if row["Uuid"] == GENERIC_AMBULATORY_VISIT_TYPE_UUID
+        and not is_retired(row["Void/Retire"])
+    ]
+    if len(ambulatory_names) != 1:
+        errors.append(
+            f"{VISIT_TYPES_PATH}: expected one active ambulatory VisitType row for "
+            "the nightly visit closure"
+        )
     expected_properties = {
         "sihsalus.queue.visitQueueNumberAttributeUuid": QUEUE_NUMBER_ATTRIBUTE_UUID,
         "sihsalus.timezone": "America/Lima",
+        "visits.autoCloseVisitType": ambulatory_names[0] if ambulatory_names else "",
+        # Appointments marks arrived patients as missed when only the second
+        # flag is set, so both stay on together.
+        "SchedulerMarksComplete": "true",
+        "SchedulerMarksMissed": "true",
     }
     for name, expected_value in expected_properties.items():
         values = properties.get(name, [])

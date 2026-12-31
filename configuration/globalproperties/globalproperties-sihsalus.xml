@@ -23,6 +23,16 @@
         </globalProperty>
 
         <globalProperty>
+            <property>visits.autoCloseVisitType</property>
+            <value>Atención Ambulatoria</value>
+            <description>
+                Tipos de visita que cierra la tarea nativa de cierre de visitas; el core los busca
+                por nombre. Solo el ámbito ambulatorio: Hospitalización y Emergencia no se cierran
+                solas. La tarea y su hora se administran en el planificador de cada servidor.
+            </description>
+        </globalProperty>
+
+        <globalProperty>
             <property>application.name</property>
             <value>SIH SALUS</value>
         </globalProperty>
@@ -93,6 +103,24 @@
             <value>America/Lima</value>
             <description>
                 Zona horaria operativa de SIH SALUS para citas, visitas y colas.
+            </description>
+        </globalProperty>
+
+        <globalProperty>
+            <property>SchedulerMarksComplete</property>
+            <value>true</value>
+            <description>
+                La tarea nativa de Citas pasa a Completada las citas pasadas con llegada
+                registrada.
+            </description>
+        </globalProperty>
+
+        <globalProperty>
+            <property>SchedulerMarksMissed</property>
+            <value>true</value>
+            <description>
+                La tarea nativa de Citas pasa a No asistió las citas pasadas sin llegada. Exige
+                SchedulerMarksComplete en true: sin él también marcaría a quien sí llegó.
             </description>
         </globalProperty>
 
